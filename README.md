@@ -1,4 +1,4 @@
-# Telegram Peekaboo
+# Telegram Mute O'Clock
 
 Hide Telegram folders, and the chats in them, on a schedule. For example: your group chats and channels show up only from 16:00 to 22:00. The rest of the day Telegram shows only people and the few chats you choose.
 
@@ -8,11 +8,11 @@ It works on every device at once (phone, desktop, web), because it changes your 
 - **Always-visible folders and chats** are never touched. Chats with people are always visible.
 - A **settings page** (`docs/index.html`) lets you pick folders, chats and hours from any browser, phone included.
 
-> Telegram has no setting for this. Peekaboo uses Telegram's official API on your behalf, with your own login. Use it at your own risk.
+> Telegram has no setting for this. Mute O'Clock uses Telegram's official API on your behalf, with your own login. Use it at your own risk.
 
 ## How it works
 
-Every hour a GitHub Action runs `peekaboo.py`. It checks the time in your time zone:
+Every hour a GitHub Action runs `muteoclock.py`. It checks the time in your time zone:
 
 - **Outside your hours:** it saves the scheduled folders to `state/hidden_folders.json`, moves their chats to the archive, then deletes the folders.
 - **Inside your hours:** it recreates the folders from that file, in the same order, and takes their chats out of the archive.
@@ -21,7 +21,7 @@ Nothing is ever deleted except folder *definitions*, and those are saved first. 
 
 ## Setup (about 15 minutes)
 
-**Easiest: follow the guide at https://telegram-peekaboo.pterodactyl.supplies/** (the "Get started" tab). It walks you through every step below, works on a phone, and never sees your Telegram keys or login.
+**Easiest: follow the guide at https://muteoclock.pterodactyl.supplies/** (the "Get started" tab). It walks you through every step below, works on a phone, and never sees your Telegram keys or login.
 
 You need a free GitHub account and your phone for the Telegram login code. A computer is optional (see step 3).
 
@@ -43,7 +43,7 @@ It has to be private: it will hold your folder backups and chat names in `state/
 
 ```
 pip install telethon
-curl -O https://raw.githubusercontent.com/pterodactylsupplies/telegram-peekaboo/main/login.py
+curl -O https://raw.githubusercontent.com/pterodactylsupplies/muteoclock/main/login.py
 python login.py
 ```
 
@@ -104,7 +104,7 @@ Folder names must match the names in Telegram (case doesn't matter).
 
 ### 6. Try it
 
-In **Actions → Peekaboo → Run workflow**, run these in order:
+In **Actions → Mute O'Clock → Run workflow**, run these in order:
 
 1. **`list`**: saves your folders and chats to `state/chats.json` so the settings page can show them.
 2. **`plan`**: shows what setup would do. Changes nothing.
@@ -115,10 +115,10 @@ After that, the hourly schedule takes over. GitHub sometimes needs an hour or tw
 
 ## The settings page
 
-`docs/index.html` is one self-contained page. It works in any browser, phone included. Open it at **https://telegram-peekaboo.pterodactyl.supplies/**, or download the file and open it. The page talks only to GitHub, from your browser; it has no server of its own.
+`docs/index.html` is one self-contained page. It works in any browser, phone included. Open it at **https://muteoclock.pterodactyl.supplies/**, or download the file and open it. The page talks only to GitHub, from your browser; it has no server of its own.
 
 1. Create a **fine-grained token** at GitHub → Settings → Developer settings → [Personal access tokens](https://github.com/settings/personal-access-tokens/new):
-   - **Repository access:** only your Peekaboo repository
+   - **Repository access:** only your Mute O'Clock repository
    - **Permissions:** *Contents* read and write, *Actions* read and write
 2. On the page, enter `yourname/your-repo` and the token, then press **Connect**.
 3. Pick hours, time zone, folders (Always / Schedule / Other) and always-visible chats.
@@ -143,18 +143,18 @@ Open your **Archived Chats** → menu (⋮) → **Archive settings**, and turn o
 
 Now archived chats stay archived, muted or not, and nobody's notification settings change. Names can differ slightly between app versions, and some archive options may need Telegram Premium.
 
-### Option B: let Peekaboo mute
+### Option B: let Mute O'Clock mute
 
 If you can't use the setting above:
 
-- **`mute_hidden_chats`**: when a scheduled folder is hidden, its chats are also muted. When it comes back, each chat gets its old notification setting back (Peekaboo remembers which ones were already muted).
+- **`mute_hidden_chats`**: when a scheduled folder is hidden, its chats are also muted. When it comes back, each chat gets its old notification setting back (Mute O'Clock remembers which ones were already muted).
 - **`mute_archived_chats`**: setup also mutes every chat in the archive, permanently. Use it together with `archive_everything_else` if you want the archive quiet and closed for good.
 
-Telegram allows only about **100 mute changes per 15 minutes**. Muting hundreds of chats takes a while; Peekaboo waits out these pauses automatically.
+Telegram allows only about **100 mute changes per 15 minutes**. Muting hundreds of chats takes a while; Mute O'Clock waits out these pauses automatically.
 
 ### Reactions still notify
 
-Muting a chat doesn't silence **reactions to your own messages**: Telegram still notifies you about them, even from muted and archived chats. Turn them off in Telegram → Settings → Notifications and Sounds → **Reactions** → Messages (or choose "My Contacts"). Or set `"reaction_notifications": "off"` (or `"contacts"`) and Peekaboo sets it for you on its next run.
+Muting a chat doesn't silence **reactions to your own messages**: Telegram still notifies you about them, even from muted and archived chats. Turn them off in Telegram → Settings → Notifications and Sounds → **Reactions** → Messages (or choose "My Contacts"). Or set `"reaction_notifications": "off"` (or `"contacts"`) and Mute O'Clock sets it for you on its next run.
 
 ### Related: muting by default
 
@@ -162,12 +162,12 @@ If your notifications for groups and channels are **off** (Telegram → Settings
 
 ## Help
 
-- **Rate limits.** Telegram limits how many chats an account can move in and out of the archive in a short time. Archiving hundreds at once (e.g. during setup) can block further moves for up to an hour. Peekaboo waits up to an hour; after that it stops, and the next hourly run continues.
+- **Rate limits.** Telegram limits how many chats an account can move in and out of the archive in a short time. Archiving hundreds at once (e.g. during setup) can block further moves for up to an hour. Mute O'Clock waits up to an hour; after that it stops, and the next hourly run continues.
 - **Pinned chats** lose their pin when they move to the archive.
-- **Chats in a folder that were added one by one stay visible in that folder even when archived.** "Exclude archived" in a folder only applies to chats added by type. That's why Peekaboo deletes the scheduled folders instead of just archiving their chats.
-- **Mentions and replies still notify in muted groups.** Telegram does this on purpose: a muted group still notifies you when someone @mentions you or replies to you, unless you muted that person's private chat. No account setting turns this off, so Peekaboo can't either. To quiet them, mute the person, leave the group, or use a Do not disturb schedule (below). In Telegram X (Android), a group's custom notification screen has a **Mentions and Replies** switch.
-- **Pinned messages notify too**, even in muted groups. Turn this off in Telegram → Settings → Notifications and Sounds → Events → **Pinned Messages**. That switch is saved on that one phone (each device has its own), so Peekaboo can't change it or switch it by the clock.
-- **Reactions** to your messages notify even from muted chats. To switch them off: Telegram → Settings → Notifications and Sounds → Reactions → turn off **Messages** (or set it to **My Contacts**). Or set `"reaction_notifications": "off"` and Peekaboo does it on its next run.
+- **Chats in a folder that were added one by one stay visible in that folder even when archived.** "Exclude archived" in a folder only applies to chats added by type. That's why Mute O'Clock deletes the scheduled folders instead of just archiving their chats.
+- **Mentions and replies still notify in muted groups.** Telegram does this on purpose: a muted group still notifies you when someone @mentions you or replies to you, unless you muted that person's private chat. No account setting turns this off, so Mute O'Clock can't either. To quiet them, mute the person, leave the group, or use a Do not disturb schedule (below). In Telegram X (Android), a group's custom notification screen has a **Mentions and Replies** switch.
+- **Pinned messages notify too**, even in muted groups. Turn this off in Telegram → Settings → Notifications and Sounds → Events → **Pinned Messages**. That switch is saved on that one phone (each device has its own), so Mute O'Clock can't change it or switch it by the clock.
+- **Reactions** to your messages notify even from muted chats. To switch them off: Telegram → Settings → Notifications and Sounds → Reactions → turn off **Messages** (or set it to **My Contacts**). Or set `"reaction_notifications": "off"` and Mute O'Clock does it on its next run.
 - **Group notifications only during your visible hours.** Make an Android **Do not disturb** schedule for the hidden hours (Samsung: Modes and Routines). Allow priority conversations or contacts through it: long-press a person's notification → **Priority**. Pins, mentions and other group alerts wait until the schedule ends; messages from people you marked still come through.
 - **Restoring a deleted folder.** `state/backup_all_folders.json` holds every folder as it was before setup. Ask for help in an issue if you need to restore one.
 

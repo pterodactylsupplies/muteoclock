@@ -1,9 +1,9 @@
 """
-Telegram Peekaboo: hide Telegram folders and their chats on a schedule.
+Telegram Mute O'Clock: hide Telegram folders and their chats on a schedule.
 
 Settings live in config.json (edit it by hand or with the page in docs/index.html).
 
-Modes (python peekaboo.py <mode>):
+Modes (python muteoclock.py <mode>):
   auto   - show or hide, depending on the time (the hourly schedule uses this)
   hide   - hide the scheduled folders now
   show   - bring the scheduled folders back now
@@ -189,8 +189,8 @@ def git_save(message):
     if not os.environ.get("GITHUB_ACTIONS"):
         return True  # local run: the files on disk are enough
     steps = [
-        ["git", "config", "user.name", "peekaboo"],
-        ["git", "config", "user.email", "peekaboo@users.noreply.github.com"],
+        ["git", "config", "user.name", "muteoclock"],
+        ["git", "config", "user.email", "muteoclock@users.noreply.github.com"],
         ["git", "add", "-A", "state"],
         ["git", "commit", "-m", message],
         ["git", "pull", "--rebase"],

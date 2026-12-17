@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Peekaboo settings</title>
+<title>Telegram Mute O'Clock</title>
 <style>
   :root { --bg:#fff; --card:#fff; --text:#1d1f23; --muted:#6b7280; --line:#e3e5e8; --accent:#ec221f; --accent-text:#fff; --danger:#d9443b; }
   @media (prefers-color-scheme: dark) {
@@ -83,7 +83,7 @@
 </head>
 <body>
 <main>
-  <h1>Peekaboo</h1>
+  <h1>Telegram Mute O'Clock</h1>
   <p class="sub">Hide Telegram folders and chats on a schedule. Free, runs on GitHub, works on every device.</p>
   <div class="tabs">
     <button id="tabStart">Get started</button>
@@ -94,20 +94,20 @@
     <p class="hint">Takes about 15 minutes, once. A phone is enough. <b>This page never sees your Telegram keys or login</b>: you put those straight into GitHub.</p>
 
     <details class="step" data-step="1"><summary><span class="num">1</span>A free GitHub account</summary><div class="body">
-      <p>Peekaboo runs on GitHub's free servers every hour, so it works even when your phone is off.</p>
+      <p>Mute O'Clock runs on GitHub's free servers every hour, so it works even when your phone is off.</p>
       <div class="actions"><a class="button" href="https://github.com/signup" target="_blank" rel="noopener">Create a GitHub account</a><button data-next>I have one</button></div>
     </div></details>
 
     <details class="step" data-step="2"><summary><span class="num">2</span>Your own private copy</summary><div class="body">
       <ol>
         <li>Press the button. GitHub opens a "Create a new repository" page.</li>
-        <li>Type any name, for example <i>my-peekaboo</i>.</li>
+        <li>Type any name, for example <i>my-muteoclock</i>.</li>
         <li>Choose <b>Private</b>. This matters: your copy will hold your folder and chat names.</li>
         <li>Press <b>Create repository</b>.</li>
       </ol>
-      <div class="actions"><a class="button" href="https://github.com/new?template_name=telegram-peekaboo&amp;template_owner=pterodactylsupplies" target="_blank" rel="noopener">Create my copy</a></div>
+      <div class="actions"><a class="button" href="https://github.com/new?template_name=muteoclock&amp;template_owner=pterodactylsupplies" target="_blank" rel="noopener">Create my copy</a></div>
       <label for="wizRepo">Then type its address here: your GitHub name / the repository name</label>
-      <input id="wizRepo" type="text" placeholder="yourname/my-peekaboo" autocomplete="off">
+      <input id="wizRepo" type="text" placeholder="yourname/my-muteoclock" autocomplete="off">
       <div class="actions"><button data-next class="primary">Next</button></div>
     </div></details>
 
@@ -115,19 +115,19 @@
       <ol>
         <li>Open my.telegram.org and log in with your phone number. The code arrives in the Telegram app.</li>
         <li>Tap <b>API development tools</b>.</li>
-        <li>Fill in: App title <i>Peekaboo</i>, Short name <i>peekaboo</i> plus a few digits, Platform <b>Other</b>, Description <i>Personal script that archives my folders on a schedule</i>.</li>
+        <li>Fill in: App title <i>Mute OClock</i>, Short name <i>muteoclock</i> plus a few digits, Platform <b>Other</b>, Description <i>Personal script that archives my folders on a schedule</i>.</li>
         <li>Press <b>Create application</b>. Keep the page open: you need <b>App api_id</b> (a number) and <b>App api_hash</b> (32 letters and digits).</li>
       </ol>
       <div class="actions"><a class="button" href="https://my.telegram.org" target="_blank" rel="noopener">Open my.telegram.org</a><button data-next>Done</button></div>
     </div></details>
 
     <details class="step" data-step="4"><summary><span class="num">4</span>Log in once</summary><div class="body">
-      <p>This creates a <b>session string</b>: a long code that lets Peekaboo act for your account. It is a full login, so treat it like a password.</p>
+      <p>This creates a <b>session string</b>: a long code that lets Mute O'Clock act for your account. It is a full login, so treat it like a password.</p>
       <div class="tabs"><button id="loginPc" class="on">I have a computer</button><button id="loginPhone">I only have a phone</button></div>
       <div id="loginPcBody">
         <p>Open a terminal (Windows: PowerShell; Mac: Terminal). You need Python 3 from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a>. Run these one by one:</p>
         <div class="cmd"><code>pip install telethon</code><button data-copy>Copy</button></div>
-        <div class="cmd"><code>curl -O https://raw.githubusercontent.com/pterodactylsupplies/telegram-peekaboo/main/login.py</code><button data-copy>Copy</button></div>
+        <div class="cmd"><code>curl -O https://raw.githubusercontent.com/pterodactylsupplies/muteoclock/main/login.py</code><button data-copy>Copy</button></div>
         <div class="cmd"><code>python login.py</code><button data-copy>Copy</button></div>
       </div>
       <div id="loginPhoneBody" class="hidden">
@@ -151,10 +151,10 @@
     </div></details>
 
     <details class="step" data-step="6"><summary><span class="num">6</span>A key for this page</summary><div class="body">
-      <p>This lets the page change your settings. It only works for your Peekaboo copy.</p>
+      <p>This lets the page change your settings. It only works for your Mute O'Clock copy.</p>
       <ol>
         <li>Press the button and log in if asked.</li>
-        <li><b>Token name:</b> Peekaboo. <b>Expiration:</b> your choice (a year is fine).</li>
+        <li><b>Token name:</b> Mute O'Clock. <b>Expiration:</b> your choice (a year is fine).</li>
         <li><b>Repository access:</b> Only select repositories → choose your copy.</li>
         <li><b>Permissions → Repository permissions:</b> set <b>Contents</b> to <i>Read and write</i>, and <b>Actions</b> to <i>Read and write</i>.</li>
         <li>Press <b>Generate token</b> and copy it (starts with <i>github_pat_</i>).</li>
@@ -171,7 +171,7 @@
   <section>
     <h2>1. Connect to your repository</h2>
     <label for="repo">Your private repository (owner/name)</label>
-    <input id="repo" type="text" placeholder="yourname/my-peekaboo" autocomplete="off">
+    <input id="repo" type="text" placeholder="yourname/my-muteoclock" autocomplete="off">
     <label for="token">GitHub token</label>
     <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
     <p class="hint">A fine-grained token for <b>this one repository only</b>, with <i>Contents</i> and <i>Actions</i> set to read and write. It is kept only in this browser. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a token</a></p>
@@ -224,7 +224,7 @@
           <option value="contacts">Notify only from my contacts</option>
           <option value="off">Don't notify</option>
         </select></div></div>
-      <p class="hint">Read <a href="https://github.com/pterodactylsupplies/telegram-peekaboo#muting-and-the-archive" target="_blank" rel="noopener">Muting and the archive</a> first. Often one Telegram setting is enough.</p>
+      <p class="hint">Read <a href="https://github.com/pterodactylsupplies/muteoclock#muting-and-the-archive" target="_blank" rel="noopener">Muting and the archive</a> first. Often one Telegram setting is enough.</p>
     </section>
 
     <section>
@@ -252,11 +252,11 @@
       <button id="stop">Stop and show everything</button>
       <button id="disconnect" class="danger">Disconnect</button>
     </div>
-    <p class="hint"><b>Pause</b>: the hourly check does nothing, everything stays as it is now. <b>Stop</b>: brings all folders and chats back and keeps them visible. <b>Resume</b>: back to your schedule. <b>Disconnect</b>: stops, then removes the key from this browser and shows how to end Peekaboo's access.</p>
+    <p class="hint"><b>Pause</b>: the hourly check does nothing, everything stays as it is now. <b>Stop</b>: brings all folders and chats back and keeps them visible. <b>Resume</b>: back to your schedule. <b>Disconnect</b>: stops, then removes the key from this browser and shows how to end Mute O'Clock's access.</p>
     <div id="disconnectInfo" class="note hidden">
-      Peekaboo is stopped and this browser forgot your key. To end its access completely:
+      Mute O'Clock is stopped and this browser forgot your key. To end its access completely:
       <ol>
-        <li>Telegram → Settings → Devices: end the session Peekaboo created.</li>
+        <li>Telegram → Settings → Devices: end the session Mute O'Clock created.</li>
         <li>Delete the key for this page at <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub → Personal access tokens</a>.</li>
         <li>If you like, delete your copy of the repository (its Settings → Delete this repository).</li>
       </ol>
@@ -266,26 +266,26 @@
   <section id="help"><details>
     <summary><h2>Help</h2></summary>
     <details class="step"><summary>Hidden chats reappear when someone writes</summary><div class="body">
-      Peekaboo hides chats by moving them to the archive. By default, Telegram takes an archived chat back to the main list as soon as a new message arrives in it, unless the chat is muted. To keep it hidden, open <b>Archived Chats</b> → menu (⋮) → <b>Archive settings</b> and turn on <b>Unmuted chats → Always keep archived</b> and <b>Chats from folders → Always keep archived</b>. Or turn on muting in section 5.
+      Mute O'Clock hides chats by moving them to the archive. By default, Telegram takes an archived chat back to the main list as soon as a new message arrives in it, unless the chat is muted. To keep it hidden, open <b>Archived Chats</b> → menu (⋮) → <b>Archive settings</b> and turn on <b>Unmuted chats → Always keep archived</b> and <b>Chats from folders → Always keep archived</b>. Or turn on muting in section 5.
     </div></details>
     <details class="step"><summary>Mentions and replies still notify in muted groups</summary><div class="body">
-      Telegram does this on purpose: a muted group still notifies you when someone @mentions you or replies to you, unless you muted that person's private chat. No account setting turns it off, so Peekaboo can't either. Mute the person, leave the group, or use a Do not disturb schedule (below). Telegram X (Android) has a per-group <b>Mentions and Replies</b> switch.
+      Telegram does this on purpose: a muted group still notifies you when someone @mentions you or replies to you, unless you muted that person's private chat. No account setting turns it off, so Mute O'Clock can't either. Mute the person, leave the group, or use a Do not disturb schedule (below). Telegram X (Android) has a per-group <b>Mentions and Replies</b> switch.
     </div></details>
     <details class="step"><summary>Pinned messages notify too</summary><div class="body">
-      Telegram → Settings → Notifications and Sounds → Events → <b>Pinned Messages</b>: turn it off. It's saved on that one device, so Peekaboo can't switch it by the clock.
+      Telegram → Settings → Notifications and Sounds → Events → <b>Pinned Messages</b>: turn it off. It's saved on that one device, so Mute O'Clock can't switch it by the clock.
     </div></details>
     <details class="step"><summary>Reactions notify from muted chats</summary><div class="body">
-      To switch them off: Telegram → Settings → <b>Notifications and Sounds</b> → <b>Reactions</b> → turn off <b>Messages</b> (or set it to <b>My Contacts</b> to keep reactions from people you know). Or choose "Don't notify" in section 5 and Peekaboo switches it off on its next run.
+      To switch them off: Telegram → Settings → <b>Notifications and Sounds</b> → <b>Reactions</b> → turn off <b>Messages</b> (or set it to <b>My Contacts</b> to keep reactions from people you know). Or choose "Don't notify" in section 5 and Mute O'Clock switches it off on its next run.
     </div></details>
     <details class="step"><summary>Group alerts only during your visible hours</summary><div class="body">
       Make an Android <b>Do not disturb</b> schedule for the hidden hours (Samsung: Modes and Routines) and allow priority conversations or contacts through it. Long-press a person's notification → <b>Priority</b> to mark them. Group alerts wait until the schedule ends; marked people still get through.
     </div></details>
     <details class="step"><summary>Telegram limits how fast chats can move</summary><div class="body">
-      Archiving hundreds of chats at once can block further moves for up to an hour. Peekaboo waits, and the next hourly run continues. Pinned chats lose their pin when archived.
+      Archiving hundreds of chats at once can block further moves for up to an hour. Mute O'Clock waits, and the next hourly run continues. Pinned chats lose their pin when archived.
     </div></details>
   </details></section>
 </main>
-<footer>© 2026 <a href="https://pterodactyl.supplies/">pterodactyl.supplies</a>, part of <a href="https://www.skool.com/method-4379/about?ref=79947b977172470590f1dfac822edb65" target="_blank" rel="noopener">Method</a> · <a href="https://github.com/pterodactylsupplies/telegram-peekaboo" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/pterodactylsupplies/telegram-peekaboo/issues/new?labels=bug&amp;title=Bug%3A%20" target="_blank" rel="noopener">report a bug</a> · <a href="https://instagram.com/pterodactyl.supplies" target="_blank" rel="noopener">Instagram</a></footer>
+<footer>© 2026 <a href="https://pterodactyl.supplies/">pterodactyl.supplies</a>, part of <a href="https://www.skool.com/method-4379/about?ref=79947b977172470590f1dfac822edb65" target="_blank" rel="noopener">Method</a> · <a href="https://github.com/pterodactylsupplies/muteoclock" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/pterodactylsupplies/muteoclock/issues/new?labels=bug&amp;title=Bug%3A%20" target="_blank" rel="noopener">report a bug</a> · <a href="https://instagram.com/pterodactyl.supplies" target="_blank" rel="noopener">Instagram</a></footer>
 <div id="status">Not connected.</div>
 
 <script>
@@ -340,12 +340,12 @@ $("tabSettings").onclick = () => showView("settings");
 
 const steps = [...document.querySelectorAll(".step")];
 function markDone(n) {
-  const done = new Set(store.get("peekaboo_done").split(",").filter(Boolean));
-  done.add(String(n)); store.set("peekaboo_done", [...done].join(","));
+  const done = new Set(store.get("muteoclock_done").split(",").filter(Boolean));
+  done.add(String(n)); store.set("muteoclock_done", [...done].join(","));
   paintSteps();
 }
 function paintSteps() {
-  const done = new Set(store.get("peekaboo_done").split(",").filter(Boolean));
+  const done = new Set(store.get("muteoclock_done").split(",").filter(Boolean));
   steps.forEach(s => s.classList.toggle("done", done.has(s.dataset.step)));
   return done;
 }
@@ -361,13 +361,13 @@ function updateRepoLinks() {
   $("secretsLink").href = ok ? `https://github.com/${r}/settings/secrets/actions/new` : "#step2";
   return ok ? r : "";
 }
-$("wizRepo").oninput = () => { store.set("peekaboo_repo", cleanRepo($("wizRepo").value)); updateRepoLinks(); };
+$("wizRepo").oninput = () => { store.set("muteoclock_repo", cleanRepo($("wizRepo").value)); updateRepoLinks(); };
 for (const id of ["codespaceLink", "secretsLink"])
   $(id).addEventListener("click", e => { if (!updateRepoLinks()) { e.preventDefault(); openStep(2); status("First type your copy's address in step 2.", true); } });
 
 document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => {
   const n = +b.closest(".step").dataset.step;
-  if (n === 2 && !updateRepoLinks()) return status("Type the address like yourname/my-peekaboo.", true);
+  if (n === 2 && !updateRepoLinks()) return status("Type the address like yourname/my-muteoclock.", true);
   markDone(n); openStep(n + 1); status("");
   b.closest(".step").nextElementSibling?.scrollIntoView({ behavior: "smooth", block: "start" });
 });
@@ -392,9 +392,9 @@ $("wizConnect").onclick = () => {
 };
 
 // ---------- connect ----------
-$("repo").value = store.get("peekaboo_repo");
-$("token").value = store.get("peekaboo_token");
-$("wizRepo").value = store.get("peekaboo_repo");
+$("repo").value = store.get("muteoclock_repo");
+$("token").value = store.get("muteoclock_token");
+$("wizRepo").value = store.get("muteoclock_repo");
 updateRepoLinks();
 {
   const done = paintSteps();
@@ -417,14 +417,14 @@ $("connect").onclick = async () => {
       $("listInfo").textContent = `Chat list from ${data.updated}. Use "Refresh chat list" to update it.`; }
     else { chats = []; folderNames = [];
       $("listInfo").textContent = 'No chat list yet. Press "Refresh chat list" below, wait a minute, then Connect again.'; }
-    store.set("peekaboo_repo", repo); store.set("peekaboo_token", token);
+    store.set("muteoclock_repo", repo); store.set("muteoclock_token", token);
     $("runsLink").href = `https://github.com/${repo}/actions`;
     render(); $("editor").classList.remove("hidden"); setControls(true);
     status("Connected to " + repo + ".");
   } catch (e) { status(e.message, true); }
 };
 
-$("forget").onclick = () => { store.del("peekaboo_token"); $("token").value = ""; token = ""; status("Token removed from this browser."); };
+$("forget").onclick = () => { store.del("muteoclock_token"); $("token").value = ""; token = ""; status("Token removed from this browser."); };
 
 // ---------- render ----------
 function render() {
@@ -550,7 +550,7 @@ document.querySelectorAll("[data-mode]").forEach(b => b.onclick = async () => {
   status("Saving and starting " + mode + "…");
   try {
     await saveConfig();
-    await gh(`/repos/${repo}/actions/workflows/peekaboo.yml/dispatches`, { method: "POST",
+    await gh(`/repos/${repo}/actions/workflows/muteoclock.yml/dispatches`, { method: "POST",
       body: JSON.stringify({ ref: "main", inputs: { mode } }) });
     status(`Started "${mode}". Results appear under Actions in about a minute.`);
   } catch (e) { status(e.message, true); }
@@ -565,7 +565,7 @@ function setControls(on) {
 }
 setControls(false);
 async function dispatch(mode) {
-  await gh(`/repos/${repo}/actions/workflows/peekaboo.yml/dispatches`, { method: "POST",
+  await gh(`/repos/${repo}/actions/workflows/muteoclock.yml/dispatches`, { method: "POST",
     body: JSON.stringify({ ref: "main", inputs: { mode } }) });
 }
 async function setPaused(p, mode, msg) {
@@ -588,10 +588,10 @@ $("stop").onclick = async () => {
   catch (e) { status(e.message, true); }
 };
 $("disconnect").onclick = async () => {
-  if (!confirm("Stop Peekaboo, show everything again and forget the key in this browser?")) return;
+  if (!confirm("Stop Mute O'Clock, show everything again and forget the key in this browser?")) return;
   try { await setPaused(true, "show", ""); }
   catch (e) { return status(e.message, true); }
-  store.del("peekaboo_token"); $("token").value = ""; token = "";
+  store.del("muteoclock_token"); $("token").value = ""; token = "";
   $("editor").classList.add("hidden"); setControls(false);
   $("disconnectInfo").classList.remove("hidden");
   status("Disconnected. Finish with the steps shown in section 7.");
