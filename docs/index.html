@@ -91,10 +91,10 @@
   </div>
 
   <div id="startView">
-    <p class="hint">Takes about 15 minutes, once. A phone is enough. <b>This page never sees your Telegram keys or login</b>: you put those straight into GitHub.</p>
+    <p class="hint">Takes about 20 minutes, once. A phone is enough. <b>This page never sees your Telegram keys or login</b>: you put those straight into GitHub.</p>
 
     <details class="step" data-step="1"><summary><span class="num">1</span>A free GitHub account</summary><div class="body">
-      <p>Mute O'Clock runs on GitHub's free servers twice an hour, so it works even when your phone is off.</p>
+      <p>Mute O'Clock runs on GitHub's free servers every 30 minutes, so it works even when your phone is off.</p>
       <div class="actions"><a class="button" href="https://github.com/signup" target="_blank" rel="noopener">Create a GitHub account</a><button data-next>I have one</button></div>
     </div></details>
 
@@ -150,8 +150,8 @@
       <div class="actions"><a class="button" id="secretsLink" href="#" target="_blank" rel="noopener">Open my secrets page</a><button data-next>Done</button></div>
     </div></details>
 
-    <details class="step" data-step="6"><summary><span class="num">6</span>A key for this page</summary><div class="body">
-      <p>This lets the page change your settings. It only works for your Mute O'Clock copy.</p>
+    <details class="step" data-step="6"><summary><span class="num">6</span>A key from GitHub</summary><div class="body">
+      <p>This lets the page and the timer (step 7) start your copy and change its settings. It only works for your Mute O'Clock copy.</p>
       <ol>
         <li>Press the button and log in if asked.</li>
         <li><b>Token name:</b> Mute O'Clock. <b>Expiration:</b> your choice (a year is fine).</li>
@@ -162,6 +162,32 @@
       <div class="actions"><a class="button" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create the key</a></div>
       <label for="wizToken">Paste it here (kept only in this browser)</label>
       <input id="wizToken" type="password" placeholder="github_pat_..." autocomplete="off">
+      <div class="actions"><button data-next>Done</button></div>
+    </div></details>
+
+    <details class="step" data-step="7"><summary><span class="num">7</span>A free timer, so it runs on time</summary><div class="body">
+      <p>GitHub's own timer often starts runs late or skips them. <b>cron-job.org</b> is a free site that tells your copy "run now" every 30 minutes.</p>
+      <ol>
+        <li>Make a free account at cron-job.org and press <b>Create cronjob</b>.</li>
+        <li><b>Title:</b> Mute O'Clock. <b>URL:</b> copy this:</li>
+      </ol>
+      <div class="cmd"><code id="cronUrl">first type your copy's address in step 2</code><button data-copy>Copy</button></div>
+      <ol start="3">
+        <li><b>Execution schedule:</b> every 30 minutes.</li>
+        <li>Open the <b>Advanced</b> tab. <b>Request method:</b> POST.</li>
+        <li><b>Headers:</b> add two. Key <i>Authorization</i> with this value:</li>
+      </ol>
+      <div class="cmd"><code id="cronAuth">first paste your key in step 6</code><button data-copy>Copy</button></div>
+      <p class="hint" style="margin-top:-2px">and key <i>Accept</i> with this value:</p>
+      <div class="cmd"><code>application/vnd.github+json</code><button data-copy>Copy</button></div>
+      <ol start="6">
+        <li><b>Request body:</b> copy this:</li>
+      </ol>
+      <div class="cmd"><code>{"ref":"main","inputs":{"mode":"auto"}}</code><button data-copy>Copy</button></div>
+      <ol start="7">
+        <li>Press <b>Create</b>, then <b>Test run</b>. Status <b>204</b> means it works.</li>
+      </ol>
+      <div class="actions"><a class="button" href="https://console.cron-job.org/signup" target="_blank" rel="noopener">Open cron-job.org</a></div>
       <div class="actions"><button class="primary" id="wizConnect">Connect and open settings</button></div>
       <p class="hint">Then press <b>Refresh chat list</b>, wait a minute and press <b>Connect</b> again: your folders and chats appear.</p>
     </div></details>
@@ -243,7 +269,7 @@
   </div>
 
   <section>
-    <h2>7. Pause, stop or disconnect</h2>
+    <h2>Pause, stop or disconnect</h2>
     <p class="hint" style="margin-top:0" id="runLine">Right now: <span class="running" id="runState">running</span></p>
     <p class="hint" style="margin-top:0" id="needConnect">Connect to your repository (Settings → section 1) to use these buttons.</p>
     <div class="actions">
@@ -281,7 +307,7 @@
       Make an Android <b>Do not disturb</b> schedule for the hidden hours (Samsung: Modes and Routines) and allow priority conversations or contacts through it. Long-press a person's notification → <b>Priority</b> to mark them. Group alerts wait until the schedule ends; marked people still get through.
     </div></details>
     <details class="step"><summary>Folders didn't change on time</summary><div class="body">
-      GitHub doesn't promise to start scheduled runs on time: when its servers are busy, it delays or drops them, most often on the full hour. That's why Mute O'Clock runs twice an hour, at :07 and :37. If your folders didn't change on time, press <b>Apply now</b> in Settings, or in your copy on GitHub: Actions → Mute O'Clock → Run workflow → <i>auto</i>.
+      GitHub doesn't promise to start scheduled runs on time: when its servers are busy, it delays or drops them, most often on the full hour. The fix is the free timer in <b>Get started → step 7</b> (cron-job.org), which starts your copy every 30 minutes. Until then, press <b>Apply now</b> in Settings, or in your copy on GitHub: Actions → Mute O'Clock → Run workflow → <i>auto</i>.
     </div></details>
     <details class="step"><summary>Telegram limits how fast chats can move</summary><div class="body">
       Archiving hundreds of chats at once can block further moves for up to an hour. Mute O'Clock waits, and the next run continues. Pinned chats lose their pin when archived.
@@ -362,15 +388,24 @@ function updateRepoLinks() {
   const ok = /^[\w.-]+\/[\w.-]+$/.test(r);
   $("codespaceLink").href = ok ? `https://codespaces.new/${r}?quickstart=1` : "#step2";
   $("secretsLink").href = ok ? `https://github.com/${r}/settings/secrets/actions/new` : "#step2";
+  const url = ok ? `https://api.github.com/repos/${r}/actions/workflows/muteoclock.yml/dispatches` : "";
+  $("cronUrl").dataset.value = url; $("cronUrl").textContent = url || "first type your copy's address in step 2";
   return ok ? r : "";
 }
+function updateCronKey() {
+  const k = $("wizToken").value.trim();
+  $("cronAuth").dataset.value = k ? "Bearer " + k : "";
+  $("cronAuth").textContent = k ? "Bearer " + k.slice(0, 15) + "…" : "first paste your key in step 6";
+}
 $("wizRepo").oninput = () => { store.set("muteoclock_repo", cleanRepo($("wizRepo").value)); updateRepoLinks(); };
+$("wizToken").oninput = updateCronKey;
 for (const id of ["codespaceLink", "secretsLink"])
   $(id).addEventListener("click", e => { if (!updateRepoLinks()) { e.preventDefault(); openStep(2); status("First type your copy's address in step 2.", true); } });
 
 document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => {
   const n = +b.closest(".step").dataset.step;
   if (n === 2 && !updateRepoLinks()) return status("Type the address like yourname/my-muteoclock.", true);
+  if (n === 6 && !$("wizToken").value.trim()) return status("Paste your key first.", true);
   markDone(n); openStep(n + 1); status("");
   b.closest(".step").nextElementSibling?.scrollIntoView({ behavior: "smooth", block: "start" });
 });
@@ -381,7 +416,9 @@ $("loginPhone").onclick = () => { $("loginPhone").classList.add("on"); $("loginP
   $("loginPhoneBody").classList.remove("hidden"); $("loginPcBody").classList.add("hidden"); };
 
 document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
-  const text = b.previousElementSibling.textContent;
+  const el = b.previousElementSibling;
+  if (el.dataset.value === "") return status(el.id === "cronUrl" ? "First type your copy's address in step 2." : "First paste your key in step 6.", true);
+  const text = el.dataset.value || el.textContent;
   try { await navigator.clipboard.writeText(text); }
   catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
   b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
@@ -389,7 +426,7 @@ document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
 
 $("wizConnect").onclick = () => {
   if (!updateRepoLinks()) { openStep(2); return status("First type your copy's address in step 2.", true); }
-  markDone(6);
+  markDone(7);
   $("repo").value = cleanRepo($("wizRepo").value); $("token").value = $("wizToken").value.trim();
   showView("settings"); $("connect").click();
 };
@@ -398,11 +435,12 @@ $("wizConnect").onclick = () => {
 $("repo").value = store.get("muteoclock_repo");
 $("token").value = store.get("muteoclock_token");
 $("wizRepo").value = store.get("muteoclock_repo");
-updateRepoLinks();
+$("wizToken").value = store.get("muteoclock_token");
+updateRepoLinks(); updateCronKey();
 {
   const done = paintSteps();
   const next = steps.find(s => !done.has(s.dataset.step));
-  openStep(next ? next.dataset.step : 6);
+  openStep(next ? next.dataset.step : 7);
   showView($("repo").value && $("token").value ? "settings" : "start");
 }
 
