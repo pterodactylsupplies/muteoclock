@@ -4,7 +4,7 @@ Telegram Mute O'Clock: hide Telegram folders and their chats on a schedule.
 Settings live in config.json (edit it by hand or with the page in docs/index.html).
 
 Modes (python muteoclock.py <mode>):
-  auto   - show or hide, depending on the time (the hourly schedule uses this)
+  auto   - show or hide, depending on the time (the schedule uses this)
   hide   - hide the scheduled folders now
   show   - bring the scheduled folders back now
   list   - save your folder and chat names to state/chats.json (for the settings page)

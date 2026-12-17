@@ -12,7 +12,7 @@ It works on every device at once (phone, desktop, web), because it changes your 
 
 ## How it works
 
-Every hour a GitHub Action runs `muteoclock.py`. It checks the time in your time zone:
+Twice an hour (at :07 and :37) a GitHub Action runs `muteoclock.py`. It checks the time in your time zone:
 
 - **Outside your hours:** it saves the scheduled folders to `state/hidden_folders.json`, moves their chats to the archive, then deletes the folders.
 - **Inside your hours:** it recreates the folders from that file, in the same order, and takes their chats out of the archive.
@@ -98,7 +98,7 @@ Open the settings page (see below), or edit `config.json` directly:
 | `mute_hidden_chats` | Mute scheduled chats while hidden. See [Muting and the archive](#muting-and-the-archive). |
 | `mute_archived_chats` | Setup only: mute everything in the archive. See [Muting and the archive](#muting-and-the-archive). |
 | `reaction_notifications` | `keep` (don't touch), `contacts` or `off`: who may notify you about reactions to your messages. See [Reactions](#reactions-still-notify). |
-| `paused` | `true`: the hourly check does nothing and everything stays as it is |
+| `paused` | `true`: the scheduled check does nothing and everything stays as it is |
 
 Folder names must match the names in Telegram (case doesn't matter).
 
@@ -111,7 +111,7 @@ In **Actions → Mute O'Clock → Run workflow**, run these in order:
 3. **`setup`**: only if you turned on any of the setup options. Otherwise skip it.
 4. **`auto`**: hides or shows right now, depending on the time.
 
-After that, the hourly schedule takes over. GitHub sometimes needs an hour or two to start a new schedule; run `auto` by hand until then.
+After that, the schedule takes over. GitHub sometimes needs an hour or two to start a new schedule; run `auto` by hand until then.
 
 ## The settings page
 
@@ -130,7 +130,7 @@ The token stays in your browser's local storage and is sent only to GitHub. Pres
 
 Archiving and muting are two separate things in Telegram, and that matters here.
 
-**By default, an archived chat that is *not muted* moves back to the main list when a new message arrives.** So a hidden group gets one message and is visible again, until the next hourly run archives it again. Muted archived chats stay in the archive.
+**By default, an archived chat that is *not muted* moves back to the main list when a new message arrives.** So a hidden group gets one message and is visible again, until the next run archives it again. Muted archived chats stay in the archive.
 
 There are two ways to keep hidden chats hidden.
 
@@ -162,20 +162,21 @@ If your notifications for groups and channels are **off** (Telegram → Settings
 
 ## Help
 
-- **Rate limits.** Telegram limits how many chats an account can move in and out of the archive in a short time. Archiving hundreds at once (e.g. during setup) can block further moves for up to an hour. Mute O'Clock waits up to an hour; after that it stops, and the next hourly run continues.
+- **Rate limits.** Telegram limits how many chats an account can move in and out of the archive in a short time. Archiving hundreds at once (e.g. during setup) can block further moves for up to an hour. Mute O'Clock waits up to an hour; after that it stops, and the next run continues.
 - **Pinned chats** lose their pin when they move to the archive.
 - **Chats in a folder that were added one by one stay visible in that folder even when archived.** "Exclude archived" in a folder only applies to chats added by type. That's why Mute O'Clock deletes the scheduled folders instead of just archiving their chats.
 - **Mentions and replies still notify in muted groups.** Telegram does this on purpose: a muted group still notifies you when someone @mentions you or replies to you, unless you muted that person's private chat. No account setting turns this off, so Mute O'Clock can't either. To quiet them, mute the person, leave the group, or use a Do not disturb schedule (below). In Telegram X (Android), a group's custom notification screen has a **Mentions and Replies** switch.
 - **Pinned messages notify too**, even in muted groups. Turn this off in Telegram → Settings → Notifications and Sounds → Events → **Pinned Messages**. That switch is saved on that one phone (each device has its own), so Mute O'Clock can't change it or switch it by the clock.
 - **Reactions** to your messages notify even from muted chats. To switch them off: Telegram → Settings → Notifications and Sounds → Reactions → turn off **Messages** (or set it to **My Contacts**). Or set `"reaction_notifications": "off"` and Mute O'Clock does it on its next run.
 - **Group notifications only during your visible hours.** Make an Android **Do not disturb** schedule for the hidden hours (Samsung: Modes and Routines). Allow priority conversations or contacts through it: long-press a person's notification → **Priority**. Pins, mentions and other group alerts wait until the schedule ends; messages from people you marked still come through.
+- **Runs can be late or skipped.** GitHub doesn't promise to start scheduled runs on time: when its servers are busy, it delays them or drops them, most often on the full hour. That's why Mute O'Clock runs twice an hour at :07 and :37 instead of once at :00. If your folders didn't change on time, press **Apply now** on the settings page (or Actions → Mute O'Clock → Run workflow → `auto`). A private copy uses about 1,500 of GitHub's 2,000 free minutes a month.
 - **Restoring a deleted folder.** `state/backup_all_folders.json` holds every folder as it was before setup. Ask for help in an issue if you need to restore one.
 
 ## Pause, stop or disconnect
 
 The settings page has buttons for all three (section 7):
 
-- **Pause:** the hourly check does nothing; everything stays as it is now. **Resume** goes back to your schedule.
+- **Pause:** the scheduled check does nothing; everything stays as it is now. **Resume** goes back to your schedule.
 - **Stop:** brings all folders and chats back and keeps them visible (pauses, then runs `show`).
 - **Disconnect:** stops, forgets the key in that browser, and lists what's left to do:
   1. End the session in Telegram → Settings → Devices.

@@ -94,7 +94,7 @@
     <p class="hint">Takes about 15 minutes, once. A phone is enough. <b>This page never sees your Telegram keys or login</b>: you put those straight into GitHub.</p>
 
     <details class="step" data-step="1"><summary><span class="num">1</span>A free GitHub account</summary><div class="body">
-      <p>Mute O'Clock runs on GitHub's free servers every hour, so it works even when your phone is off.</p>
+      <p>Mute O'Clock runs on GitHub's free servers twice an hour, so it works even when your phone is off.</p>
       <div class="actions"><a class="button" href="https://github.com/signup" target="_blank" rel="noopener">Create a GitHub account</a><button data-next>I have one</button></div>
     </div></details>
 
@@ -190,7 +190,7 @@
       </div>
       <label for="tz">Time zone</label>
       <select id="tz"></select>
-      <p class="hint">The rest of the day they are hidden. The check runs every hour, so changes happen within the hour.</p>
+      <p class="hint">The rest of the day they are hidden. The check runs twice an hour (at :07 and :37), so changes happen within about half an hour.</p>
     </section>
 
     <section>
@@ -252,7 +252,7 @@
       <button id="stop">Stop and show everything</button>
       <button id="disconnect" class="danger">Disconnect</button>
     </div>
-    <p class="hint"><b>Pause</b>: the hourly check does nothing, everything stays as it is now. <b>Stop</b>: brings all folders and chats back and keeps them visible. <b>Resume</b>: back to your schedule. <b>Disconnect</b>: stops, then removes the key from this browser and shows how to end Mute O'Clock's access.</p>
+    <p class="hint"><b>Pause</b>: the scheduled check does nothing, everything stays as it is now. <b>Stop</b>: brings all folders and chats back and keeps them visible. <b>Resume</b>: back to your schedule. <b>Disconnect</b>: stops, then removes the key from this browser and shows how to end Mute O'Clock's access.</p>
     <div id="disconnectInfo" class="note hidden">
       Mute O'Clock is stopped and this browser forgot your key. To end its access completely:
       <ol>
@@ -280,8 +280,11 @@
     <details class="step"><summary>Group alerts only during your visible hours</summary><div class="body">
       Make an Android <b>Do not disturb</b> schedule for the hidden hours (Samsung: Modes and Routines) and allow priority conversations or contacts through it. Long-press a person's notification → <b>Priority</b> to mark them. Group alerts wait until the schedule ends; marked people still get through.
     </div></details>
+    <details class="step"><summary>Folders didn't change on time</summary><div class="body">
+      GitHub doesn't promise to start scheduled runs on time: when its servers are busy, it delays or drops them, most often on the full hour. That's why Mute O'Clock runs twice an hour, at :07 and :37. If your folders didn't change on time, press <b>Apply now</b> in Settings, or in your copy on GitHub: Actions → Mute O'Clock → Run workflow → <i>auto</i>.
+    </div></details>
     <details class="step"><summary>Telegram limits how fast chats can move</summary><div class="body">
-      Archiving hundreds of chats at once can block further moves for up to an hour. Mute O'Clock waits, and the next hourly run continues. Pinned chats lose their pin when archived.
+      Archiving hundreds of chats at once can block further moves for up to an hour. Mute O'Clock waits, and the next run continues. Pinned chats lose their pin when archived.
     </div></details>
   </details></section>
 </main>
@@ -540,7 +543,7 @@ async function saveConfig() {
 
 $("save").onclick = async () => {
   status("Saving…");
-  try { await saveConfig(); status("Saved. It takes effect at the next hourly run, or press Apply now."); }
+  try { await saveConfig(); status("Saved. It takes effect at the next run, or press Apply now."); }
   catch (e) { status(e.message.includes("409") ? "The settings changed elsewhere. Connect again, then save." : e.message, true); }
 };
 
