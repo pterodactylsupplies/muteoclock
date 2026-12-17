@@ -115,18 +115,17 @@ In **Actions → Mute O'Clock → Run workflow**, run these in order:
 
 GitHub's own timer (`cron` in the workflow) often starts runs late or skips them for hours. A free outside timer fixes that: [cron-job.org](https://cron-job.org) calls your copy every 30 minutes.
 
-You need a GitHub key for your copy (the same one the settings page uses: fine-grained, only your copy, **Contents** and **Actions** set to *Read and write*).
+**Easiest:** on the settings page, **Get started → step 7**. Make a free cron-job.org account, create an **API key** in its Settings, paste it and press **Set up the timer**. The page creates the timer for you, using your GitHub key from step 6.
 
-On cron-job.org, make a free account → **Create cronjob**:
+By hand: on cron-job.org press **Create cronjob** and set
 
-- **Title:** Mute O'Clock
 - **URL:** `https://api.github.com/repos/YOURNAME/YOURCOPY/actions/workflows/muteoclock.yml/dispatches`
 - **Execution schedule:** every 30 minutes
 - **Advanced → Request method:** POST
-- **Headers:** `Authorization` = `Bearer github_pat_...` (your key), and `Accept` = `application/vnd.github+json`
+- **Headers:** `Authorization` = `Bearer github_pat_...` (your key: fine-grained, only your copy, **Actions** *Read and write*), and `Accept` = `application/vnd.github+json`
 - **Request body:** `{"ref":"main","inputs":{"mode":"auto"}}`
 
-Press **Create**, then **Test run**: status **204** means it worked. The guide on the settings page (step 7) fills in the URL and key for you.
+Then **Test run**: status **204** means it worked.
 
 ## The settings page
 

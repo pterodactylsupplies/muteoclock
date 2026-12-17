@@ -166,28 +166,37 @@
     </div></details>
 
     <details class="step" data-step="7"><summary><span class="num">7</span>A free timer, so it runs on time</summary><div class="body">
-      <p>GitHub's own timer often starts runs late or skips them. <b>cron-job.org</b> is a free site that tells your copy "run now" every 30 minutes.</p>
+      <p>GitHub's own timer often starts runs late or skips them. <b>cron-job.org</b> is a free site that tells your copy "run now" every 30 minutes. This page sets it up for you.</p>
       <ol>
-        <li>Make a free account at cron-job.org and press <b>Create cronjob</b>.</li>
-        <li><b>Title:</b> Mute O'Clock. <b>URL:</b> copy this:</li>
-      </ol>
-      <div class="cmd"><code id="cronUrl">first type your copy's address in step 2</code><button data-copy>Copy</button></div>
-      <ol start="3">
-        <li><b>Execution schedule:</b> every 30 minutes.</li>
-        <li>Open the <b>Advanced</b> tab. <b>Request method:</b> POST.</li>
-        <li><b>Headers:</b> add two. Key <i>Authorization</i> with this value:</li>
-      </ol>
-      <div class="cmd"><code id="cronAuth">first paste your key in step 6</code><button data-copy>Copy</button></div>
-      <p class="hint" style="margin-top:-2px">and key <i>Accept</i> with this value:</p>
-      <div class="cmd"><code>application/vnd.github+json</code><button data-copy>Copy</button></div>
-      <ol start="6">
-        <li><b>Request body:</b> copy this:</li>
-      </ol>
-      <div class="cmd"><code>{"ref":"main","inputs":{"mode":"auto"}}</code><button data-copy>Copy</button></div>
-      <ol start="7">
-        <li>Press <b>Create</b>, then <b>Test run</b>. Status <b>204</b> means it works.</li>
+        <li>Make a free account at cron-job.org.</li>
+        <li>In its console open <b>Settings</b>, create an <b>API key</b> and copy it.</li>
+        <li>Paste it here and press <b>Set up the timer</b>.</li>
       </ol>
       <div class="actions"><a class="button" href="https://console.cron-job.org/signup" target="_blank" rel="noopener">Open cron-job.org</a></div>
+      <label for="cronKey">cron-job.org API key (used once, not saved)</label>
+      <input id="cronKey" type="password" placeholder="API key from cron-job.org → Settings" autocomplete="off">
+      <div class="actions"><button class="primary" id="cronSetup">Set up the timer</button></div>
+      <p class="hint" id="cronResult"></p>
+      <details class="step" style="border-top:1px solid var(--line)"><summary style="font-weight:normal">Or set it up by hand</summary><div class="body">
+        <ol>
+          <li>On cron-job.org press <b>Create cronjob</b>. <b>Title:</b> Mute O'Clock. <b>URL:</b></li>
+        </ol>
+        <div class="cmd"><code id="cronUrl">first type your copy's address in step 2</code><button data-copy>Copy</button></div>
+        <ol start="2">
+          <li><b>Execution schedule:</b> every 30 minutes.</li>
+          <li><b>Advanced</b> tab → <b>Request method:</b> POST. <b>Headers:</b> <i>Authorization</i> with this value:</li>
+        </ol>
+        <div class="cmd"><code id="cronAuth">first paste your key in step 6</code><button data-copy>Copy</button></div>
+        <p class="hint" style="margin-top:-2px">and <i>Accept</i> with this value:</p>
+        <div class="cmd"><code>application/vnd.github+json</code><button data-copy>Copy</button></div>
+        <ol start="4">
+          <li><b>Request body:</b></li>
+        </ol>
+        <div class="cmd"><code>{"ref":"main","inputs":{"mode":"auto"}}</code><button data-copy>Copy</button></div>
+        <ol start="5">
+          <li>Press <b>Create</b>, then <b>Test run</b>. Status <b>204</b> means it works.</li>
+        </ol>
+      </div></details>
       <div class="actions"><button class="primary" id="wizConnect">Connect and open settings</button></div>
       <p class="hint">Then press <b>Refresh chat list</b>, wait a minute and press <b>Connect</b> again: your folders and chats appear.</p>
     </div></details>
@@ -399,6 +408,49 @@ function updateCronKey() {
 }
 $("wizRepo").oninput = () => { store.set("muteoclock_repo", cleanRepo($("wizRepo").value)); updateRepoLinks(); };
 $("wizToken").oninput = updateCronKey;
+
+// ---------- free timer (cron-job.org) ----------
+async function findWorkflow(r, ghKey) {
+  const res = await fetch(`${api}/repos/${r}/actions/workflows`, { headers: {
+    "Authorization": "Bearer " + ghKey, "Accept": "application/vnd.github+json" } });
+  if (res.status === 401) throw new Error("GitHub didn't accept the key from step 6.");
+  if (res.status === 404) throw new Error("GitHub can't see that repository with this key. Check steps 2 and 6.");
+  if (!res.ok) throw new Error(`GitHub said ${res.status}.`);
+  const list = (await res.json()).workflows || [];
+  const wf = list.find(w => w.path.endsWith("/muteoclock.yml")) || (list.length === 1 ? list[0] : null);
+  if (!wf) throw new Error("Couldn't find the Mute O'Clock workflow in your copy.");
+  return wf.path.split("/").pop();
+}
+$("cronSetup").onclick = async () => {
+  const r = updateRepoLinks(), ghKey = $("wizToken").value.trim() || token, cron = $("cronKey").value.trim();
+  const out = $("cronResult");
+  if (!r) { openStep(2); return status("First type your copy's address in step 2.", true); }
+  if (!ghKey) { openStep(6); return status("First paste your GitHub key in step 6.", true); }
+  if (!cron) return status("Paste the API key from cron-job.org first.", true);
+  out.textContent = "Setting up…";
+  try {
+    const file = await findWorkflow(r, ghKey);
+    const url = `${api}/repos/${r}/actions/workflows/${file}/dispatches`;
+    const job = { url, title: "Mute O'Clock", enabled: true, saveResponses: false, requestMethod: 1,
+      schedule: { timezone: "UTC", expiresAt: 0, hours: [-1], mdays: [-1], minutes: [7, 37], months: [-1], wdays: [-1] },
+      extendedData: { headers: { "Authorization": "Bearer " + ghKey, "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json" }, body: JSON.stringify({ ref: "main", inputs: { mode: "auto" } }) } };
+    const cj = (path, method, body) => fetch("https://api.cron-job.org" + path, { method,
+      headers: { "Authorization": "Bearer " + cron, "Content-Type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined }).then(async res => {
+        if (res.status === 401) throw new Error("cron-job.org didn't accept that API key.");
+        if (res.status === 403) throw new Error("cron-job.org refused: the API key may be limited to certain IP addresses. Remove that limit in its Settings.");
+        if (res.status === 429) throw new Error("cron-job.org says: too many requests today. Try again tomorrow.");
+        if (!res.ok) throw new Error(`cron-job.org said ${res.status}.`);
+        return res.json(); });
+    const existing = ((await cj("/jobs", "GET")).jobs || []).find(j => j.url === url);
+    if (existing) await cj(`/jobs/${existing.jobId}`, "PATCH", { job });
+    else await cj("/jobs", "PUT", { job });
+    $("cronKey").value = "";
+    out.textContent = (existing ? "Timer updated. " : "Timer set up. ") + "It starts your copy every 30 minutes (at :07 and :37). You can see it in the cron-job.org console.";
+    markDone(7); status("");
+  } catch (err) { out.textContent = ""; status(err.message, true); }
+};
 for (const id of ["codespaceLink", "secretsLink"])
   $(id).addEventListener("click", e => { if (!updateRepoLinks()) { e.preventDefault(); openStep(2); status("First type your copy's address in step 2.", true); } });
 
