@@ -1,0 +1,18 @@
+{
+  "timezone": "UTC",
+  "visible_from": 16,
+  "visible_until": 22,
+  "always_visible_folders": [
+    "Personal"
+  ],
+  "scheduled_folders": [
+    "Friends"
+  ],
+  "always_visible_chats": [],
+  "delete_other_folders": false,
+  "archive_everything_else": false,
+  "mute_hidden_chats": false,
+  "mute_archived_chats": false,
+  "reaction_notifications": "keep",
+  "paused": false
+}

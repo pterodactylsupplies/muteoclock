@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peekaboo settings</title>
+<style>
+  :root { --bg:#fff; --card:#fff; --text:#1d1f23; --muted:#6b7280; --line:#e3e5e8; --accent:#ec221f; --accent-text:#fff; --danger:#d9443b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16181c; --card:#20232a; --text:#eceef1; --muted:#9aa1ab; --line:#30343c; --accent:#ec221f; --danger:#ef6a61; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.45 "Times New Roman",Times,serif; background:var(--bg); color:var(--text); }
+  main { max-width:620px; margin:0 auto; padding:16px 14px 80px; }
+  h1 { font-size:22px; margin:6px 0 2px; }
+  .sub { color:var(--muted); margin:0 0 14px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:0; padding:14px; margin:12px 0; }
+  h2 { font-size:15px; margin:0 0 8px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:8px 0 4px; }
+  input[type=text], input[type=password], select { width:100%; padding:9px 10px; font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:0; }
+  .row { display:flex; gap:10px; align-items:end; }
+  .row > * { flex:1; }
+  button { font:inherit; padding:9px 13px; border-radius:0; border:1px solid var(--line); background:transparent; color:inherit; cursor:pointer; }
+  button.primary, a.button, .tabs button.on { background:#ec221f; color:#fff; border-radius:0; border:6px solid; padding:5px 12px;
+    border-color:rgba(255,255,255,.35) rgba(0,0,0,.25) rgba(0,0,0,.25) rgba(255,255,255,.35); text-decoration:none; display:inline-block; }
+  button:not(.primary):not(.on) { background:#fff; color:#000; border-radius:0; border:6px solid; padding:5px 12px;
+    border-color:#fff rgba(0,0,0,.18) rgba(0,0,0,.18) #fff; box-shadow:0 0 0 1px rgba(0,0,0,.25); }
+  button:not(.primary):not(.on):active { border-color:rgba(0,0,0,.18) #fff #fff rgba(0,0,0,.18); }
+  button.danger { color:#ec221f !important; }
+  .seg button { border:0 !important; box-shadow:none !important; padding:6px 9px !important; }
+  button.primary:active, a.button:active, .tabs button.on:active { border-color:rgba(0,0,0,.25) rgba(255,255,255,.35) rgba(255,255,255,.35) rgba(0,0,0,.25); }
+  button.danger { color:var(--danger); border-color:var(--danger); }
+  button:disabled, button.primary:disabled, button.danger:disabled { background:#eee !important; color:#999 !important; cursor:default;
+    border-color:#f6f6f6 #d0d0d0 #d0d0d0 #f6f6f6 !important; box-shadow:0 0 0 1px #ddd !important; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .hint { color:var(--muted); font-size:13px; margin:6px 0 0; }
+  .folder { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0; border-top:1px solid var(--line); }
+  .folder:first-child { border-top:0; }
+  .seg { display:flex; border:1px solid var(--line); border-radius:0; overflow:hidden; flex-shrink:0; }
+  .seg button { border:0; border-radius:0; padding:6px 9px; font-size:13px; }
+  .seg button.on { background:var(--accent); color:var(--accent-text); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+  .chip { background:var(--accent); color:var(--accent-text); border-radius:0; padding:4px 10px; font-size:13px; cursor:pointer; }
+  .list { max-height:280px; overflow:auto; border:1px solid var(--line); border-radius:0; margin-top:6px; }
+  .item { display:flex; gap:8px; align-items:center; padding:7px 10px; border-top:1px solid var(--line); cursor:pointer; }
+  .item:first-child { border-top:0; }
+  .item small { color:var(--muted); margin-left:auto; text-align:right; }
+  .toggle { display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-top:1px solid var(--line); }
+  .toggle:first-of-type { border-top:0; }
+  .toggle input { margin-top:4px; width:18px; height:18px; flex-shrink:0; }
+  .toggle b { font-weight:600; }
+  .toggle span { display:block; color:var(--muted); font-size:13px; }
+  #status { position:fixed; left:0; right:0; bottom:0; padding:10px 14px; background:var(--card); border-top:1px solid var(--line); font-size:14px; text-align:center; }
+  #status.err { color:var(--danger); }
+  a { color:var(--accent); }
+  .hidden { display:none !important; }
+  .tabs { display:flex; gap:6px; margin:4px 0 6px; }
+  .step { padding:0; }
+  #goodToKnow .step { border-top:1px solid var(--line); }
+  #goodToKnow .step > summary { font-weight:normal; }
+  .step > summary { list-style:none; cursor:pointer; padding:12px 0; font-weight:600; display:flex; gap:10px; align-items:center; }
+  .step > summary::-webkit-details-marker { display:none; }
+  .step .num { width:24px; height:24px; border-radius:0; border:1px solid var(--line); display:inline-flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; }
+  .step.done .num { background:var(--accent); border-color:var(--accent); color:var(--accent-text); }
+  .step .body { padding:0 0 14px; }
+  .step ol { padding-left:20px; margin:6px 0; }
+  .step li { margin:4px 0; }
+  .cmd { display:flex; gap:6px; align-items:center; margin:6px 0; }
+  .cmd code { flex:1; padding:8px 10px; border:1px solid var(--line); border-radius:0; font-size:13px; overflow-x:auto; white-space:nowrap; }
+  .cmd button { padding:7px 10px; font-size:13px; flex-shrink:0; }
+  .running { display:inline-block; padding:2px 8px; font-size:13px; border:1px solid var(--line); }
+  .running.paused { color:#ec221f; border-color:#ec221f; }
+  footer { max-width:620px; margin:0 auto; padding:24px 14px 70px; font-size:13px; line-height:1.4; color:#555; text-align:left; }
+  footer a { color:inherit; }
+  .note { border-left:3px solid var(--accent); padding:6px 10px; margin:8px 0; font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Peekaboo</h1>
+  <p class="sub">Hide Telegram folders and chats on a schedule. Free, runs on GitHub, works on every device.</p>
+  <div class="tabs">
+    <button id="tabStart">Get started</button>
+    <button id="tabSettings">Settings</button>
+  </div>
+
+  <div id="startView">
+    <p class="hint">Takes about 15 minutes, once. A phone is enough. <b>This page never sees your Telegram keys or login</b>: you put those straight into GitHub.</p>
+
+    <details class="step" data-step="1"><summary><span class="num">1</span>A free GitHub account</summary><div class="body">
+      <p>Peekaboo runs on GitHub's free servers every hour, so it works even when your phone is off.</p>
+      <div class="actions"><a class="button" href="https://github.com/signup" target="_blank" rel="noopener">Create a GitHub account</a><button data-next>I have one</button></div>
+    </div></details>
+
+    <details class="step" data-step="2"><summary><span class="num">2</span>Your own private copy</summary><div class="body">
+      <ol>
+        <li>Press the button. GitHub opens a "Create a new repository" page.</li>
+        <li>Type any name, for example <i>my-peekaboo</i>.</li>
+        <li>Choose <b>Private</b>. This matters: your copy will hold your folder and chat names.</li>
+        <li>Press <b>Create repository</b>.</li>
+      </ol>
+      <div class="actions"><a class="button" href="https://github.com/new?template_name=telegram-peekaboo&amp;template_owner=pterodactylsupplies" target="_blank" rel="noopener">Create my copy</a></div>
+      <label for="wizRepo">Then type its address here: your GitHub name / the repository name</label>
+      <input id="wizRepo" type="text" placeholder="yourname/my-peekaboo" autocomplete="off">
+      <div class="actions"><button data-next class="primary">Next</button></div>
+    </div></details>
+
+    <details class="step" data-step="3"><summary><span class="num">3</span>Telegram API keys</summary><div class="body">
+      <ol>
+        <li>Open my.telegram.org and log in with your phone number. The code arrives in the Telegram app.</li>
+        <li>Tap <b>API development tools</b>.</li>
+        <li>Fill in: App title <i>Peekaboo</i>, Short name <i>peekaboo</i> plus a few digits, Platform <b>Other</b>, Description <i>Personal script that archives my folders on a schedule</i>.</li>
+        <li>Press <b>Create application</b>. Keep the page open: you need <b>App api_id</b> (a number) and <b>App api_hash</b> (32 letters and digits).</li>
+      </ol>
+      <div class="actions"><a class="button" href="https://my.telegram.org" target="_blank" rel="noopener">Open my.telegram.org</a><button data-next>Done</button></div>
+    </div></details>
+
+    <details class="step" data-step="4"><summary><span class="num">4</span>Log in once</summary><div class="body">
+      <p>This creates a <b>session string</b>: a long code that lets Peekaboo act for your account. It is a full login, so treat it like a password.</p>
+      <div class="tabs"><button id="loginPc" class="on">I have a computer</button><button id="loginPhone">I only have a phone</button></div>
+      <div id="loginPcBody">
+        <p>Open a terminal (Windows: PowerShell; Mac: Terminal). You need Python 3 from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a>. Run these one by one:</p>
+        <div class="cmd"><code>pip install telethon</code><button data-copy>Copy</button></div>
+        <div class="cmd"><code>curl -O https://raw.githubusercontent.com/pterodactylsupplies/telegram-peekaboo/main/login.py</code><button data-copy>Copy</button></div>
+        <div class="cmd"><code>python login.py</code><button data-copy>Copy</button></div>
+      </div>
+      <div id="loginPhoneBody" class="hidden">
+        <ol>
+          <li>Press the button. GitHub starts a small computer in your browser inside your copy (free). It takes 1–2 minutes.</li>
+          <li>When a <b>terminal</b> appears at the bottom, tap it and type: <code>python login.py</code> and press Enter.</li>
+        </ol>
+        <div class="actions"><a class="button" id="codespaceLink" href="#" target="_blank" rel="noopener">Open a Codespace</a></div>
+        <p class="note">If the terminal is hidden, open the ☰ menu → Terminal → New Terminal. Afterwards, delete the Codespace at <a href="https://github.com/codespaces" target="_blank" rel="noopener">github.com/codespaces</a>.</p>
+      </div>
+      <p>It asks for, in order: the <b>API ID</b>, the <b>API hash</b>, your <b>phone number</b> with country code (like +44…), and the <b>code</b> Telegram sends to your app (plus your cloud password if you have one). At the end it prints the session string. Copy it.</p>
+      <div class="actions"><button data-next>Done</button></div>
+    </div></details>
+
+    <details class="step" data-step="5"><summary><span class="num">5</span>Add three secrets to your copy</summary><div class="body">
+      <p>Press the button, then add three secrets one by one. For each: type the <b>Name</b>, paste the <b>Secret</b>, press <b>Add secret</b>. Copy each value right before you paste it.</p>
+      <div class="cmd"><code>TG_API_ID</code><button data-copy>Copy</button></div><p class="hint" style="margin-top:-2px">Secret: the api_id number from my.telegram.org</p>
+      <div class="cmd"><code>TG_API_HASH</code><button data-copy>Copy</button></div><p class="hint" style="margin-top:-2px">Secret: the api_hash from my.telegram.org</p>
+      <div class="cmd"><code>TG_SESSION</code><button data-copy>Copy</button></div><p class="hint" style="margin-top:-2px">Secret: the long session string from step 4</p>
+      <div class="actions"><a class="button" id="secretsLink" href="#" target="_blank" rel="noopener">Open my secrets page</a><button data-next>Done</button></div>
+    </div></details>
+
+    <details class="step" data-step="6"><summary><span class="num">6</span>A key for this page</summary><div class="body">
+      <p>This lets the page change your settings. It only works for your Peekaboo copy.</p>
+      <ol>
+        <li>Press the button and log in if asked.</li>
+        <li><b>Token name:</b> Peekaboo. <b>Expiration:</b> your choice (a year is fine).</li>
+        <li><b>Repository access:</b> Only select repositories → choose your copy.</li>
+        <li><b>Permissions → Repository permissions:</b> set <b>Contents</b> to <i>Read and write</i>, and <b>Actions</b> to <i>Read and write</i>.</li>
+        <li>Press <b>Generate token</b> and copy it (starts with <i>github_pat_</i>).</li>
+      </ol>
+      <div class="actions"><a class="button" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create the key</a></div>
+      <label for="wizToken">Paste it here (kept only in this browser)</label>
+      <input id="wizToken" type="password" placeholder="github_pat_..." autocomplete="off">
+      <div class="actions"><button class="primary" id="wizConnect">Connect and open settings</button></div>
+      <p class="hint">Then press <b>Refresh chat list</b>, wait a minute and press <b>Connect</b> again: your folders and chats appear.</p>
+    </div></details>
+  </div>
+
+  <div id="settingsView">
+  <section>
+    <h2>1. Connect to your repository</h2>
+    <label for="repo">Your private repository (owner/name)</label>
+    <input id="repo" type="text" placeholder="yourname/my-peekaboo" autocomplete="off">
+    <label for="token">GitHub token</label>
+    <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
+    <p class="hint">A fine-grained token for <b>this one repository only</b>, with <i>Contents</i> and <i>Actions</i> set to read and write. It is kept only in this browser. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a token</a></p>
+    <div class="actions">
+      <button class="primary" id="connect">Connect</button>
+      <button id="forget">Forget token</button>
+    </div>
+  </section>
+
+  <div id="editor" class="hidden">
+    <section>
+      <h2>2. When are the scheduled folders visible?</h2>
+      <div class="row">
+        <div><label for="from">From</label><select id="from"></select></div>
+        <div><label for="until">Until</label><select id="until"></select></div>
+      </div>
+      <label for="tz">Time zone</label>
+      <select id="tz"></select>
+      <p class="hint">The rest of the day they are hidden. The check runs every hour, so changes happen within the hour.</p>
+    </section>
+
+    <section>
+      <h2>3. Folders</h2>
+      <div id="folders"></div>
+      <div class="row" style="margin-top:8px">
+        <input id="newFolder" type="text" placeholder="Add a folder name">
+        <button id="addFolder" style="flex:0">Add</button>
+      </div>
+      <p class="hint"><b>Always</b>: never hidden. <b>Schedule</b>: hidden outside the hours above. <b>Other</b>: left alone, or deleted during setup if you turn that on below.</p>
+    </section>
+
+    <section>
+      <h2>4. Chats that are always visible</h2>
+      <p class="hint" style="margin-top:0">Chats with people are always visible. Add groups, channels or bots that should never be hidden. Tap a chip to remove it.</p>
+      <div class="chips" id="chips"></div>
+      <input id="search" type="text" placeholder="Search your chats, or type part of a name">
+      <div class="list" id="chatList"></div>
+      <p class="hint" id="listInfo"></p>
+    </section>
+
+    <section>
+      <h2>5. Archive and mute</h2>
+      <label class="toggle"><input type="checkbox" id="delete_other_folders"><div><b>Delete other folders during setup</b><span>Folders marked "Other" are deleted (a backup is saved first). Chats are never deleted.</span></div></label>
+      <label class="toggle"><input type="checkbox" id="archive_everything_else"><div><b>Archive everything else during setup</b><span>Every group, channel and bot outside your Always and Schedule folders goes to the archive.</span></div></label>
+      <label class="toggle"><input type="checkbox" id="mute_hidden_chats"><div><b>Mute chats while they are hidden</b><span>Hidden chats stay quiet and stay archived. Notifications come back when the folders come back.</span></div></label>
+      <label class="toggle"><input type="checkbox" id="mute_archived_chats"><div><b>Mute everything in the archive during setup</b><span>Stops archived chats from jumping back out. Slow: Telegram allows about 100 mutes per 15 minutes.</span></div></label>
+      <div class="toggle"><div style="flex:1"><b>Reactions to your messages</b><span>Telegram notifies you about reactions even from muted and archived chats.</span>
+        <select id="reaction_notifications" style="margin-top:6px">
+          <option value="keep">Leave as set in Telegram</option>
+          <option value="contacts">Notify only from my contacts</option>
+          <option value="off">Don't notify</option>
+        </select></div></div>
+      <p class="hint">Read <a href="https://github.com/pterodactylsupplies/telegram-peekaboo#muting-and-the-archive" target="_blank" rel="noopener">Muting and the archive</a> first. Often one Telegram setting is enough.</p>
+    </section>
+
+    <section>
+      <h2>6. Save and run</h2>
+      <div class="actions">
+        <button class="primary" id="save">Save settings</button>
+        <button data-mode="list">Refresh chat list</button>
+        <button data-mode="auto">Apply now</button>
+        <button data-mode="plan">Preview setup</button>
+        <button data-mode="setup" class="danger">Run setup</button>
+      </div>
+      <p class="hint">Runs take about a minute. See results under <a id="runsLink" href="#" target="_blank" rel="noopener">Actions</a>.</p>
+    </section>
+
+  </div>
+  </div>
+
+  <section>
+    <h2>7. Pause, stop or disconnect</h2>
+    <p class="hint" style="margin-top:0" id="runLine">Right now: <span class="running" id="runState">running</span></p>
+    <p class="hint" style="margin-top:0" id="needConnect">Connect to your repository (Settings → section 1) to use these buttons.</p>
+    <div class="actions">
+      <button id="pause">Pause</button>
+      <button id="resume" class="primary">Resume</button>
+      <button id="stop">Stop and show everything</button>
+      <button id="disconnect" class="danger">Disconnect</button>
+    </div>
+    <p class="hint"><b>Pause</b>: the hourly check does nothing, everything stays as it is now. <b>Stop</b>: brings all folders and chats back and keeps them visible. <b>Resume</b>: back to your schedule. <b>Disconnect</b>: stops, then removes the key from this browser and shows how to end Peekaboo's access.</p>
+    <div id="disconnectInfo" class="note hidden">
+      Peekaboo is stopped and this browser forgot your key. To end its access completely:
+      <ol>
+        <li>Telegram → Settings → Devices: end the session Peekaboo created.</li>
+        <li>Delete the key for this page at <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub → Personal access tokens</a>.</li>
+        <li>If you like, delete your copy of the repository (its Settings → Delete this repository).</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="goodToKnow">
+    <h2>Good to know</h2>
+    <details class="step"><summary>Archived chats come back after one message</summary><div class="body">
+      In Telegram, open <b>Archived Chats</b> → menu (⋮) → <b>Archive settings</b> and turn on <b>Unmuted chats → Always keep archived</b> and <b>Chats from folders → Always keep archived</b>. Or turn on muting in section 5.
+    </div></details>
+    <details class="step"><summary>Mentions and replies still notify in muted groups</summary><div class="body">
+      Telegram does this on purpose: a muted group still notifies you when someone @mentions you or replies to you, unless you muted that person's private chat. No account setting turns it off, so Peekaboo can't either. Quiet them on your phone (below), mute the person, or leave the group. Telegram X (Android) has a per-group <b>Mentions and Replies</b> switch.
+    </div></details>
+    <details class="step"><summary>Pinned messages notify too</summary><div class="body">
+      Telegram → Settings → Notifications and Sounds → Events → <b>Pinned Messages</b>: turn it off. It's saved on that one device, so Peekaboo can't switch it by the clock.
+    </div></details>
+    <details class="step"><summary>Reactions notify from muted chats</summary><div class="body">
+      Telegram → Settings → Notifications and Sounds → <b>Reactions</b> → Messages, or choose a setting in section 5 and Peekaboo sets it for you.
+    </div></details>
+    <details class="step"><summary>Group notifications still pop up (Android)</summary><div class="body">
+      Telegram → Settings → Notifications and Sounds → Groups (and Channels) → <b>Priority: Low</b>. If that row doesn't change, use Android: long-press a Telegram group notification → <b>Silent</b>, or Android Settings → Apps → Telegram → Notifications → <b>Groups</b> and <b>Channels</b> → Silent, Pop up off. Leave private chats as they are.
+    </div></details>
+    <details class="step"><summary>Group alerts only during your visible hours</summary><div class="body">
+      Make an Android <b>Do not disturb</b> schedule for the hidden hours (Samsung: Modes and Routines) and allow priority conversations or contacts through it. Long-press a person's notification → <b>Priority</b> to mark them. Group alerts wait until the schedule ends; marked people still get through.
+    </div></details>
+    <details class="step"><summary>What Telegram's notification switches do</summary><div class="body">
+      <b>Badge counter</b>: the number on the app icon; "Include muted chats" counts muted chats too.
+      <b>In-app notifications</b>: sounds, vibration, previews and banners while Telegram is open; turn off In-App Sounds, Vibrate and Pop on Screen to be bothered less.
+      <b>Keep-Alive Service</b> and <b>Background Connection</b>: keep notifications on time, leave them on. <b>Repeat notifications</b>: "Never" is fine.
+    </div></details>
+    <details class="step"><summary>Telegram limits how fast chats can move</summary><div class="body">
+      Archiving hundreds of chats at once can block further moves for up to an hour. Peekaboo waits, and the next hourly run continues. Pinned chats lose their pin when archived.
+    </div></details>
+  </section>
+</main>
+<footer>© 2026 <a href="https://pterodactyl.supplies/">pterodactyl.supplies</a>, part of <a href="https://www.skool.com/method-4379/about?ref=79947b977172470590f1dfac822edb65" target="_blank" rel="noopener">Method</a> · <a href="https://github.com/pterodactylsupplies/telegram-peekaboo" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/pterodactylsupplies/telegram-peekaboo/issues/new?labels=bug&amp;title=Bug%3A%20" target="_blank" rel="noopener">report a bug</a> · <a href="https://instagram.com/pterodactyl.supplies" target="_blank" rel="noopener">Instagram</a></footer>
+<div id="status">Not connected.</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const api = "https://api.github.com";
+let repo = "", token = "", configSha = null, config = {}, chats = [], folderNames = [];
+
+function status(msg, err) { const s = $("status"); s.textContent = msg; s.className = err ? "err" : ""; }
+
+function b64encode(str) {
+  const bytes = new TextEncoder().encode(str); let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64decode(b64) {
+  const bin = atob(b64.replace(/\s/g, ""));
+  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+}
+const norm = s => (s || "").trim().replace(/\s+/g, " ").toLowerCase();
+
+async function gh(path, opts = {}) {
+  const r = await fetch(api + path, { ...opts, headers: {
+    "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28", ...(opts.headers || {}) } });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`GitHub said ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  return r.status === 204 ? true : r.json();
+}
+
+async function readFile(path) {
+  const f = await gh(`/repos/${repo}/contents/${path}`);
+  return f ? { text: b64decode(f.content), sha: f.sha } : null;
+}
+
+// Saved data can be blocked (private mode, some embedded browsers): then just don't remember.
+const memory = {};
+const store = {
+  get(k) { try { return localStorage.getItem(k) || ""; } catch { return memory[k] || ""; } },
+  set(k, v) { memory[k] = v; try { localStorage.setItem(k, v); } catch {} },
+  del(k) { delete memory[k]; try { localStorage.removeItem(k); } catch {} },
+};
+
+// ---------- get started guide ----------
+function showView(v) {
+  $("startView").classList.toggle("hidden", v !== "start");
+  $("settingsView").classList.toggle("hidden", v !== "settings");
+  $("tabStart").classList.toggle("on", v === "start");
+  $("tabSettings").classList.toggle("on", v === "settings");
+}
+$("tabStart").onclick = () => showView("start");
+$("tabSettings").onclick = () => showView("settings");
+
+const steps = [...document.querySelectorAll(".step")];
+function markDone(n) {
+  const done = new Set(store.get("peekaboo_done").split(",").filter(Boolean));
+  done.add(String(n)); store.set("peekaboo_done", [...done].join(","));
+  paintSteps();
+}
+function paintSteps() {
+  const done = new Set(store.get("peekaboo_done").split(",").filter(Boolean));
+  steps.forEach(s => s.classList.toggle("done", done.has(s.dataset.step)));
+  return done;
+}
+function openStep(n) { steps.forEach(s => s.open = s.dataset.step === String(n)); }
+
+function cleanRepo(v) {
+  return (v || "").trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/\/$/, "");
+}
+function updateRepoLinks() {
+  const r = cleanRepo($("wizRepo").value);
+  const ok = /^[\w.-]+\/[\w.-]+$/.test(r);
+  $("codespaceLink").href = ok ? `https://codespaces.new/${r}?quickstart=1` : "#step2";
+  $("secretsLink").href = ok ? `https://github.com/${r}/settings/secrets/actions/new` : "#step2";
+  return ok ? r : "";
+}
+$("wizRepo").oninput = () => { store.set("peekaboo_repo", cleanRepo($("wizRepo").value)); updateRepoLinks(); };
+for (const id of ["codespaceLink", "secretsLink"])
+  $(id).addEventListener("click", e => { if (!updateRepoLinks()) { e.preventDefault(); openStep(2); status("First type your copy's address in step 2.", true); } });
+
+document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => {
+  const n = +b.closest(".step").dataset.step;
+  if (n === 2 && !updateRepoLinks()) return status("Type the address like yourname/my-peekaboo.", true);
+  markDone(n); openStep(n + 1); status("");
+  b.closest(".step").nextElementSibling?.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+$("loginPc").onclick = () => { $("loginPc").classList.add("on"); $("loginPhone").classList.remove("on");
+  $("loginPcBody").classList.remove("hidden"); $("loginPhoneBody").classList.add("hidden"); };
+$("loginPhone").onclick = () => { $("loginPhone").classList.add("on"); $("loginPc").classList.remove("on");
+  $("loginPhoneBody").classList.remove("hidden"); $("loginPcBody").classList.add("hidden"); };
+
+document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+  const text = b.previousElementSibling.textContent;
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500);
+});
+
+$("wizConnect").onclick = () => {
+  if (!updateRepoLinks()) { openStep(2); return status("First type your copy's address in step 2.", true); }
+  markDone(6);
+  $("repo").value = cleanRepo($("wizRepo").value); $("token").value = $("wizToken").value.trim();
+  showView("settings"); $("connect").click();
+};
+
+// ---------- connect ----------
+$("repo").value = store.get("peekaboo_repo");
+$("token").value = store.get("peekaboo_token");
+$("wizRepo").value = store.get("peekaboo_repo");
+updateRepoLinks();
+{
+  const done = paintSteps();
+  const next = steps.find(s => !done.has(s.dataset.step));
+  openStep(next ? next.dataset.step : 6);
+  showView($("repo").value && $("token").value ? "settings" : "start");
+}
+
+$("connect").onclick = async () => {
+  repo = cleanRepo($("repo").value);
+  token = $("token").value.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) return status("Enter owner/name and a token.", true);
+  status("Loading…");
+  try {
+    const cfg = await readFile("config.json");
+    if (!cfg) throw new Error("config.json not found in " + repo);
+    config = JSON.parse(cfg.text); configSha = cfg.sha; savedText = JSON.stringify(config, null, 2) + "\n";
+    const list = await readFile("state/chats.json");
+    if (list) { const data = JSON.parse(list.text); chats = data.chats || []; folderNames = data.folders || [];
+      $("listInfo").textContent = `Chat list from ${data.updated}. Use "Refresh chat list" to update it.`; }
+    else { chats = []; folderNames = [];
+      $("listInfo").textContent = 'No chat list yet. Press "Refresh chat list" below, wait a minute, then Connect again.'; }
+    store.set("peekaboo_repo", repo); store.set("peekaboo_token", token);
+    $("runsLink").href = `https://github.com/${repo}/actions`;
+    render(); $("editor").classList.remove("hidden"); setControls(true);
+    status("Connected to " + repo + ".");
+  } catch (e) { status(e.message, true); }
+};
+
+$("forget").onclick = () => { store.del("peekaboo_token"); $("token").value = ""; token = ""; status("Token removed from this browser."); };
+
+// ---------- render ----------
+function render() {
+  const hours = [...Array(24).keys()].map(h => `<option value="${h}">${String(h).padStart(2, "0")}:00</option>`).join("");
+  $("from").innerHTML = hours; $("until").innerHTML = hours;
+  $("from").value = config.visible_from ?? 16; $("until").value = config.visible_until ?? 22;
+
+  const zones = Intl.supportedValuesOf ? Intl.supportedValuesOf("timeZone") : ["UTC"];
+  if (!zones.includes("UTC")) zones.unshift("UTC");
+  $("tz").innerHTML = zones.map(z => `<option>${z}</option>`).join("");
+  $("tz").value = config.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+  for (const k of ["delete_other_folders", "archive_everything_else", "mute_hidden_chats", "mute_archived_chats"])
+    $(k).checked = !!config[k];
+  $("reaction_notifications").value = config.reaction_notifications || "keep";
+  renderFolders(); renderChats(); renderRunState();
+}
+function renderRunState() {
+  const p = !!config.paused;
+  $("runState").textContent = p ? "paused" : "running on schedule";
+  $("runState").classList.toggle("paused", p);
+  $("pause").classList.toggle("hidden", p); $("resume").classList.toggle("hidden", !p);
+}
+
+function folderState(name) {
+  const n = norm(name);
+  if ((config.always_visible_folders || []).some(f => norm(f) === n)) return "always";
+  if ((config.scheduled_folders || []).some(f => norm(f) === n)) return "schedule";
+  return "other";
+}
+
+function setFolder(name, state) {
+  const n = norm(name);
+  config.always_visible_folders = (config.always_visible_folders || []).filter(f => norm(f) !== n);
+  config.scheduled_folders = (config.scheduled_folders || []).filter(f => norm(f) !== n);
+  if (state === "always") config.always_visible_folders.push(name);
+  if (state === "schedule") config.scheduled_folders.push(name);
+  renderFolders();
+}
+
+function allFolders() {
+  const seen = new Map();
+  for (const f of [...folderNames, ...(config.always_visible_folders || []), ...(config.scheduled_folders || [])])
+    if (!seen.has(norm(f))) seen.set(norm(f), f);
+  return [...seen.values()];
+}
+
+function esc(s) { return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+function renderFolders() {
+  const box = $("folders"); box.innerHTML = "";
+  for (const name of allFolders()) {
+    const st = folderState(name);
+    const row = document.createElement("div"); row.className = "folder";
+    row.innerHTML = `<span>${esc(name)}</span><div class="seg">` +
+      ["always", "schedule", "other"].map(s => `<button data-s="${s}" class="${s === st ? "on" : ""}">${s[0].toUpperCase() + s.slice(1)}</button>`).join("") + "</div>";
+    row.querySelectorAll("button").forEach(b => b.onclick = () => setFolder(name, b.dataset.s));
+    box.appendChild(row);
+  }
+  if (!box.children.length) box.innerHTML = '<p class="hint">No folders yet. Refresh the chat list, or add a folder name.</p>';
+}
+
+$("addFolder").onclick = () => { const v = $("newFolder").value.trim(); if (v) { setFolder(v, "schedule"); $("newFolder").value = ""; } };
+
+function renderChats() {
+  const always = config.always_visible_chats || (config.always_visible_chats = []);
+  $("chips").innerHTML = "";
+  always.forEach((name, i) => {
+    const c = document.createElement("span"); c.className = "chip"; c.textContent = name + " ✕";
+    c.onclick = () => { always.splice(i, 1); renderChats(); }; $("chips").appendChild(c);
+  });
+  const q = norm($("search").value);
+  const box = $("chatList"); box.innerHTML = "";
+  const isOn = name => always.some(a => norm(name).includes(norm(a)));
+  const hits = chats.filter(c => !q || norm(c.name).includes(q)).slice(0, 200);
+  for (const c of hits) {
+    const row = document.createElement("div"); row.className = "item";
+    row.innerHTML = `<input type="checkbox" ${isOn(c.name) ? "checked" : ""}><span>${esc(c.name)}</span><small>${c.type}${c.folders.length ? " · " + esc(c.folders.join(", ")) : ""}${c.archived ? " · archived" : ""}</small>`;
+    row.onclick = () => {
+      if (isOn(c.name)) config.always_visible_chats = always.filter(a => !norm(c.name).includes(norm(a)));
+      else always.push(c.name);
+      renderChats();
+    };
+    box.appendChild(row);
+  }
+  if (q && !chats.some(c => norm(c.name) === q)) {
+    const row = document.createElement("div"); row.className = "item";
+    row.innerHTML = `<span>➕ Always show chats whose name contains “${esc($("search").value.trim())}”</span>`;
+    row.onclick = () => { always.push($("search").value.trim()); $("search").value = ""; renderChats(); };
+    box.prepend(row);
+  }
+  box.style.display = box.children.length ? "" : "none";
+}
+$("search").oninput = renderChats;
+
+// ---------- save and run ----------
+function collect() {
+  config.visible_from = +$("from").value; config.visible_until = +$("until").value; config.timezone = $("tz").value;
+  for (const k of ["delete_other_folders", "archive_everything_else", "mute_hidden_chats", "mute_archived_chats"])
+    config[k] = $(k).checked;
+  config.reaction_notifications = $("reaction_notifications").value;
+}
+
+let savedText = null;
+async function saveConfig() {
+  collect();
+  const text = JSON.stringify(config, null, 2) + "\n";
+  if (text === savedText) return;  // nothing changed
+  const r = await gh(`/repos/${repo}/contents/config.json`, { method: "PUT", body: JSON.stringify({
+    message: "Update settings", sha: configSha, content: b64encode(text) }) });
+  configSha = r.content.sha; savedText = text;
+}
+
+$("save").onclick = async () => {
+  status("Saving…");
+  try { await saveConfig(); status("Saved. It takes effect at the next hourly run, or press Apply now."); }
+  catch (e) { status(e.message.includes("409") ? "The settings changed elsewhere. Connect again, then save." : e.message, true); }
+};
+
+document.querySelectorAll("[data-mode]").forEach(b => b.onclick = async () => {
+  const mode = b.dataset.mode;
+  if (mode === "setup" && !confirm("Run setup now? Press Preview setup first to see what it changes.")) return;
+  status("Saving and starting " + mode + "…");
+  try {
+    await saveConfig();
+    await gh(`/repos/${repo}/actions/workflows/peekaboo.yml/dispatches`, { method: "POST",
+      body: JSON.stringify({ ref: "main", inputs: { mode } }) });
+    status(`Started "${mode}". Results appear under Actions in about a minute.`);
+  } catch (e) { status(e.message, true); }
+});
+
+// ---------- pause, stop, disconnect ----------
+function setControls(on) {
+  for (const id of ["pause", "resume", "stop", "disconnect"]) $(id).disabled = !on;
+  $("runLine").classList.toggle("hidden", !on);
+  $("needConnect").classList.toggle("hidden", on);
+  if (!on) { $("pause").classList.remove("hidden"); $("resume").classList.add("hidden"); }
+}
+setControls(false);
+async function dispatch(mode) {
+  await gh(`/repos/${repo}/actions/workflows/peekaboo.yml/dispatches`, { method: "POST",
+    body: JSON.stringify({ ref: "main", inputs: { mode } }) });
+}
+async function setPaused(p, mode, msg) {
+  config.paused = p;
+  await saveConfig(); renderRunState();
+  if (mode) await dispatch(mode);
+  status(msg);
+}
+$("pause").onclick = async () => {
+  try { await setPaused(true, null, "Paused. Everything stays as it is now until you resume."); }
+  catch (e) { status(e.message, true); }
+};
+$("resume").onclick = async () => {
+  try { await setPaused(false, "auto", "Resumed. Your schedule applies again within a minute."); }
+  catch (e) { status(e.message, true); }
+};
+$("stop").onclick = async () => {
+  if (!confirm("Bring all folders and chats back and keep them visible?")) return;
+  try { await setPaused(true, "show", "Stopped. Your folders come back within a minute and stay."); }
+  catch (e) { status(e.message, true); }
+};
+$("disconnect").onclick = async () => {
+  if (!confirm("Stop Peekaboo, show everything again and forget the key in this browser?")) return;
+  try { await setPaused(true, "show", ""); }
+  catch (e) { return status(e.message, true); }
+  store.del("peekaboo_token"); $("token").value = ""; token = "";
+  $("editor").classList.add("hidden"); setControls(false);
+  $("disconnectInfo").classList.remove("hidden");
+  status("Disconnected. Finish with the steps shown in section 7.");
+};
+</script>
+</body>
+</html>
