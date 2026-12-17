@@ -216,7 +216,7 @@
       </div>
       <label for="tz">Time zone</label>
       <select id="tz"></select>
-      <p class="hint">The rest of the day they are hidden. The check runs twice an hour (at :07 and :37), so changes happen within about half an hour.</p>
+      <p class="hint">The rest of the day they are hidden. The check runs every 30 minutes (with the free timer from Get started → step 7), so changes happen within about half an hour.</p>
     </section>
 
     <section>
@@ -635,7 +635,7 @@ $("disconnect").onclick = async () => {
   store.del("muteoclock_token"); $("token").value = ""; token = "";
   $("editor").classList.add("hidden"); setControls(false);
   $("disconnectInfo").classList.remove("hidden");
-  status("Disconnected. Finish with the steps shown in section 7.");
+  status("Disconnected. Finish with the steps shown under Pause, stop or disconnect.");
 };
 </script>
 </body>
