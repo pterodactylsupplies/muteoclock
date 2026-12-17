@@ -56,8 +56,14 @@
   .hidden { display:none !important; }
   .tabs { display:flex; gap:6px; margin:4px 0 6px; }
   .step { padding:0; }
-  #goodToKnow .step { border-top:1px solid var(--line); }
-  #goodToKnow .step > summary { font-weight:normal; }
+  #help .step { border-top:1px solid var(--line); }
+  #help .step > summary { font-weight:normal; }
+  #help > details > summary { list-style:none; cursor:pointer; display:flex; justify-content:space-between; }
+  #help > details > summary::-webkit-details-marker { display:none; }
+  #help > details > summary::after { content:"+"; }
+  #help > details[open] > summary::after { content:"−"; }
+  #help > details > summary h2 { margin:0; }
+  #help > details[open] > summary { margin-bottom:8px; }
   .step > summary { list-style:none; cursor:pointer; padding:12px 0; font-weight:600; display:flex; gap:10px; align-items:center; }
   .step > summary::-webkit-details-marker { display:none; }
   .step .num { width:24px; height:24px; border-radius:0; border:1px solid var(--line); display:inline-flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; }
@@ -257,13 +263,13 @@
     </div>
   </section>
 
-  <section id="goodToKnow">
-    <h2>Good to know</h2>
+  <section id="help"><details>
+    <summary><h2>Help</h2></summary>
     <details class="step"><summary>Hidden chats reappear when someone writes</summary><div class="body">
       Peekaboo hides chats by moving them to the archive. By default, Telegram takes an archived chat back to the main list as soon as a new message arrives in it, unless the chat is muted. To keep it hidden, open <b>Archived Chats</b> → menu (⋮) → <b>Archive settings</b> and turn on <b>Unmuted chats → Always keep archived</b> and <b>Chats from folders → Always keep archived</b>. Or turn on muting in section 5.
     </div></details>
     <details class="step"><summary>Mentions and replies still notify in muted groups</summary><div class="body">
-      Telegram does this on purpose: a muted group still notifies you when someone @mentions you or replies to you, unless you muted that person's private chat. No account setting turns it off, so Peekaboo can't either. Quiet them on your phone (below), mute the person, or leave the group. Telegram X (Android) has a per-group <b>Mentions and Replies</b> switch.
+      Telegram does this on purpose: a muted group still notifies you when someone @mentions you or replies to you, unless you muted that person's private chat. No account setting turns it off, so Peekaboo can't either. Mute the person, leave the group, or use a Do not disturb schedule (below). Telegram X (Android) has a per-group <b>Mentions and Replies</b> switch.
     </div></details>
     <details class="step"><summary>Pinned messages notify too</summary><div class="body">
       Telegram → Settings → Notifications and Sounds → Events → <b>Pinned Messages</b>: turn it off. It's saved on that one device, so Peekaboo can't switch it by the clock.
@@ -271,16 +277,13 @@
     <details class="step"><summary>Reactions notify from muted chats</summary><div class="body">
       To switch them off: Telegram → Settings → <b>Notifications and Sounds</b> → <b>Reactions</b> → turn off <b>Messages</b> (or set it to <b>My Contacts</b> to keep reactions from people you know). Or choose "Don't notify" in section 5 and Peekaboo switches it off on its next run.
     </div></details>
-    <details class="step"><summary>Mentions and pins pop up on screen (Android)</summary><div class="body">
-      Muted groups only notify you about mentions, replies and pins, but those can still pop up over everything. Telegram → Settings → Notifications and Sounds → Groups (and Channels) → <b>Priority: Low</b>. If that row doesn't change, use Android: long-press a Telegram group notification → <b>Silent</b>, or Android Settings → Apps → Telegram → Notifications → <b>Groups</b> and <b>Channels</b> → Silent, Pop up off. Leave private chats as they are.
-    </div></details>
     <details class="step"><summary>Group alerts only during your visible hours</summary><div class="body">
       Make an Android <b>Do not disturb</b> schedule for the hidden hours (Samsung: Modes and Routines) and allow priority conversations or contacts through it. Long-press a person's notification → <b>Priority</b> to mark them. Group alerts wait until the schedule ends; marked people still get through.
     </div></details>
     <details class="step"><summary>Telegram limits how fast chats can move</summary><div class="body">
       Archiving hundreds of chats at once can block further moves for up to an hour. Peekaboo waits, and the next hourly run continues. Pinned chats lose their pin when archived.
     </div></details>
-  </section>
+  </details></section>
 </main>
 <footer>© 2026 <a href="https://pterodactyl.supplies/">pterodactyl.supplies</a>, part of <a href="https://www.skool.com/method-4379/about?ref=79947b977172470590f1dfac822edb65" target="_blank" rel="noopener">Method</a> · <a href="https://github.com/pterodactylsupplies/telegram-peekaboo" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/pterodactylsupplies/telegram-peekaboo/issues/new?labels=bug&amp;title=Bug%3A%20" target="_blank" rel="noopener">report a bug</a> · <a href="https://instagram.com/pterodactyl.supplies" target="_blank" rel="noopener">Instagram</a></footer>
 <div id="status">Not connected.</div>
