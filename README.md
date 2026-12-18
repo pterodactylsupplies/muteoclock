@@ -119,7 +119,7 @@ In **Actions → Mute O'Clock → Run workflow**, run these in order:
 
 Your copy runs twice a day: when your hours begin and when they end. A free outside timer starts it: [cron-job.org](https://cron-job.org). (GitHub's own timer is too unreliable, so the workflow doesn't use it.)
 
-**Easiest:** on the page, **Setup guide → step 7**. Make a free cron-job.org account, create an **API key** in its Settings (leave the IP addresses empty), paste it and press **Set up the timer**. The page creates the timer for you, using your GitHub key from step 6, and moves it when you change your hours on the settings page.
+**Easiest:** on the page, **Setup guide → step 7**. Make a free cron-job.org account, create an **API key** in its Settings (leave the IP addresses empty), paste it and press **Set up the timer**. The page creates the timer for you, using your GitHub key from step 6, and moves it when you change your hours on the settings page. Once connected, the same button is in Settings, section 2: **Set the timer to my hours**.
 
 By hand: on cron-job.org press **Create cronjob** and set
 
@@ -187,7 +187,7 @@ If your notifications for groups and channels are **off** (Telegram → Settings
 - **Pinned messages notify too**, even in muted groups. Turn this off in Telegram → Settings → Notifications and Sounds → Events → **Pinned Messages**. That switch is saved on that one phone (each device has its own), so Mute O'Clock can't change it or switch it by the clock.
 - **Reactions** to your messages notify even from muted chats. To switch them off: Telegram → Settings → Notifications and Sounds → Reactions → turn off **Messages** (or set it to **My Contacts**). Or set `"reaction_notifications": "off"` and Mute O'Clock does it on its next run.
 - **Group notifications only during your visible hours.** Make an Android **Do not disturb** schedule for the hidden hours (Samsung: Modes and Routines). Allow priority conversations or contacts through it: long-press a person's notification → **Priority**. Pins, mentions and other group alerts wait until the schedule ends; messages from people you marked still come through.
-- **Runs only when the timer starts them.** Without the timer from [step 7](#7-a-free-timer-so-it-runs-on-time), nothing runs by itself; press **Apply now** on the settings page (or Actions → Mute O'Clock → Run workflow → `auto`). A folder you make or a chat you archive during the day is handled at the next run.
+- **Runs only when the timer starts them.** Without the timer ([step 7](#7-a-free-timer-so-it-runs-on-time), or **Set the timer to my hours** on the settings page), nothing runs by itself; press **Apply now** on the settings page (or Actions → Mute O'Clock → Run workflow → `auto`). A folder you make or a chat you archive during the day is handled at the next run.
 - **Restoring a deleted folder.** `state/backup_all_folders.json` holds every folder as it was before setup. Ask for help in an issue if you need to restore one.
 
 ## Pause, stop or disconnect
