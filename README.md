@@ -96,7 +96,7 @@ Open the settings page (see below), or edit `config.json` directly:
 | `scheduled_folders` | Folder names that are hidden outside your hours |
 | `other_folders` | Folder names that are left alone (or deleted during setup, see below) |
 | `new_folders_follow_schedule` | `true`: every folder not listed as always visible or other is hidden outside your hours, including folders you make later |
-| `always_visible_chats` | Groups, channels or bots that are never hidden. Part of the name is enough, case doesn't matter. |
+| `always_visible_chats` | Groups, channels or bots that are never hidden. Part of the name is enough, case doesn't matter. If you archive one yourself, it stays archived. |
 | `delete_other_folders` | Setup only: delete the folders that are neither always visible nor scheduled (all folders are backed up first) |
 | `archive_everything_else` | Setup only: archive every group, channel and bot that isn't in a listed folder |
 | `mute_hidden_chats` | Mute scheduled chats while hidden. See [Muting and the archive](#muting-and-the-archive). |

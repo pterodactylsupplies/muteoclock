@@ -404,12 +404,6 @@ async def main():
     async with client:
         if mode in ("hide", "show", "setup"):
             await apply_reactions(client)
-        if mode in ("hide", "show"):
-            # Always-visible chats must never sit in the archive.
-            stray = [d async for d in client.iter_dialogs(folder=1) if is_always_chat(d)]
-            if stray:
-                await move(client, stray, 0)
-                print("Brought back from the archive: " + ", ".join(d.name for d in stray))
         if mode == "list":
             await list_chats(client)
         elif mode in ("plan", "setup"):
