@@ -353,7 +353,13 @@ function showView(v) {
   $("tabStart").classList.toggle("on", v === "start");
   $("tabSettings").classList.toggle("on", v === "settings");
 }
-$("tabStart").onclick = () => showView("start");
+$("tabStart").onclick = () => {
+  showView("start");
+  const done = paintSteps();
+  const next = steps.find(s => !done.has(s.dataset.step)) || steps[0];
+  openStep(next.dataset.step);
+  next.scrollIntoView({ behavior: "smooth", block: "start" });
+};
 $("tabSettings").onclick = () => showView("settings");
 
 const steps = [...document.querySelectorAll(".step")];
