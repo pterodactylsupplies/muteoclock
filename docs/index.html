@@ -94,7 +94,7 @@
     <p class="hint">Takes about 20 minutes, once. A phone is enough. <b>This page never sees your Telegram keys or login</b>: you put those straight into GitHub.</p>
 
     <details class="step" data-step="1"><summary><span class="num">1</span>A free GitHub account</summary><div class="body">
-      <p>Mute O'Clock runs on GitHub's free servers every 30 minutes, so it works even when your phone is off.</p>
+      <p>Mute O'Clock runs on GitHub's free servers twice a day, when your hours begin and end, so it works even when your phone is off.</p>
       <div class="actions"><a class="button" href="https://github.com/signup" target="_blank" rel="noopener">Create a GitHub account</a><button data-next>I have one</button></div>
     </div></details>
 
@@ -164,18 +164,18 @@
     </div></details>
 
     <details class="step" data-step="7"><summary><span class="num">7</span>A free timer, so it runs on time</summary><div class="body">
-      <p>GitHub's own timer is often late. <b>cron-job.org</b> is a free site that will start your copy every 30 minutes. This page sets it up; you only bring one key from there.</p>
+      <p><b>cron-job.org</b> is a free site that starts your copy twice a day: when your hours begin and when they end. This page sets it up; you only bring one key from there.</p>
       <ol>
         <li>Press the button and sign up (free, just an email and a password).</li>
         <li>Once inside, open <b>Settings</b> in the menu, find <b>API</b> and create a key. Leave the IP addresses field empty.</li>
         <li>Copy the key, paste it below and press <b>Set up the timer</b>.</li>
       </ol>
       <div class="actions"><a class="button" href="https://console.cron-job.org/signup" target="_blank" rel="noopener">Open cron-job.org</a></div>
-      <label for="cronKey">cron-job.org key (used once, not saved)</label>
+      <label for="cronKey">cron-job.org key (kept only in this browser)</label>
       <input id="cronKey" type="password" placeholder="key from cron-job.org → Settings → API" autocomplete="off">
       <div class="actions"><button class="primary" id="cronSetup">Set up the timer</button></div>
       <p class="hint" id="cronResult"></p>
-      <p class="hint">Skip this step if you like: your copy still runs on GitHub's timer, just less punctually. Setting it up by hand is described in the README.</p>
+      <p class="hint">When you change your hours in Settings later, the timer moves with them (from this browser). Without the timer nothing runs by itself: you'd press <b>Apply now</b> each time. Setting it up by hand is described in the README.</p>
       <div class="actions"><button class="primary" id="wizConnect">Connect and open settings</button></div>
       <p class="hint">Then press <b>Refresh chat list</b>, wait a minute and press <b>Connect</b> again: your folders and chats appear.</p>
     </div></details>
@@ -205,7 +205,7 @@
       </div>
       <label for="tz">Time zone</label>
       <select id="tz"></select>
-      <p class="hint">The rest of the day they are hidden. The check runs every 30 minutes (with the free timer from Setup guide → step 7), so changes happen within about half an hour.</p>
+      <p class="hint">The rest of the day they are hidden. The timer from Setup guide → step 7 starts your copy at the start and end of your hours, so the changes happen a minute after.</p>
     </section>
 
     <section>
@@ -298,7 +298,7 @@
       Make an Android <b>Do not disturb</b> schedule for the hidden hours (Samsung: Modes and Routines) and allow priority conversations or contacts through it. Long-press a person's notification → <b>Priority</b> to mark them. Group alerts wait until the schedule ends; marked people still get through.
     </div></details>
     <details class="step"><summary>Folders didn't change on time</summary><div class="body">
-      GitHub doesn't promise to start scheduled runs on time: when its servers are busy, it delays or drops them, most often on the full hour. The fix is the free timer in <b>Setup guide → step 7</b> (cron-job.org), which starts your copy every 30 minutes. Until then, press <b>Apply now</b> in Settings, or in your copy on GitHub: Actions → Mute O'Clock → Run workflow → <i>auto</i>.
+      Your copy runs only when the timer starts it. Check that the timer is set up and on: the fix is the free timer in <b>Setup guide → step 7</b> (cron-job.org), which starts your copy when your hours begin and end. Until then, press <b>Apply now</b> in Settings, or in your copy on GitHub: Actions → Mute O'Clock → Run workflow → <i>auto</i>.
     </div></details>
     <details class="step"><summary>Telegram limits how fast chats can move</summary><div class="body">
       Archiving hundreds of chats at once can block further moves for up to an hour. Mute O'Clock waits, and the next run continues. Pinned chats lose their pin when archived.
@@ -400,33 +400,46 @@ async function findWorkflow(r, ghKey) {
   if (!wf) throw new Error("Couldn't find the Mute O'Clock workflow in your copy.");
   return wf.path.split("/").pop();
 }
+const pad2 = n => String(n).padStart(2, "0");
+async function repoConfig(r, ghKey) {
+  const res = await fetch(`${api}/repos/${r}/contents/config.json`, { headers: {
+    "Authorization": "Bearer " + ghKey, "Accept": "application/vnd.github+json" } });
+  return res.ok ? JSON.parse(b64decode((await res.json()).content)) : {};
+}
+// One job at cron-job.org that starts the copy when the hours begin and when they end.
+async function setTimer(r, ghKey, cron, cfg) {
+  const file = await findWorkflow(r, ghKey);
+  const url = `${api}/repos/${r}/actions/workflows/${file}/dispatches`;
+  const from = +(cfg.visible_from ?? 16), until = +(cfg.visible_until ?? 22), tz = cfg.timezone || "UTC";
+  const job = { url, title: "Mute O'Clock", enabled: true, saveResponses: false, requestMethod: 1,
+    schedule: { timezone: tz, expiresAt: 0, hours: [...new Set([from, until])].sort((x, y) => x - y),
+      mdays: [-1], minutes: [1], months: [-1], wdays: [-1] },
+    extendedData: { headers: { "Authorization": "Bearer " + ghKey, "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json" }, body: JSON.stringify({ ref: "main", inputs: { mode: "auto" } }) } };
+  const cj = (path, method, body) => fetch("https://api.cron-job.org" + path, { method,
+    headers: { "Authorization": "Bearer " + cron, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined }).then(async res => {
+      if (res.status === 401) throw new Error("cron-job.org didn't accept that API key.");
+      if (res.status === 403) throw new Error("cron-job.org refused: the API key may be limited to certain IP addresses. Remove that limit in its Settings.");
+      if (res.status === 429) throw new Error("cron-job.org says: too many requests today. Try again tomorrow.");
+      if (!res.ok) throw new Error(`cron-job.org said ${res.status}.`);
+      return res.json(); });
+  const existing = ((await cj("/jobs", "GET")).jobs || []).find(j => j.url === url);
+  if (existing) await cj(`/jobs/${existing.jobId}`, "PATCH", { job });
+  else await cj("/jobs", "PUT", { job });
+  return { existing, when: `${pad2(from)}:01 and ${pad2(until)}:01 (${tz})` };
+}
 $("cronSetup").onclick = async () => {
-  const r = updateRepoLinks(), ghKey = $("wizToken").value.trim() || token, cron = $("cronKey").value.trim();
+  const r = updateRepoLinks(), ghKey = $("wizToken").value.trim() || token, cron = $("cronKey").value.trim() || store.get("muteoclock_cron");
   const out = $("cronResult");
   if (!r) { openStep(2); return status("First type your copy's address in step 2.", true); }
   if (!ghKey) { openStep(6); return status("First paste your GitHub key in step 6.", true); }
   if (!cron) return status("Paste the API key from cron-job.org first.", true);
   out.textContent = "Setting up…";
   try {
-    const file = await findWorkflow(r, ghKey);
-    const url = `${api}/repos/${r}/actions/workflows/${file}/dispatches`;
-    const job = { url, title: "Mute O'Clock", enabled: true, saveResponses: false, requestMethod: 1,
-      schedule: { timezone: "UTC", expiresAt: 0, hours: [-1], mdays: [-1], minutes: [7, 37], months: [-1], wdays: [-1] },
-      extendedData: { headers: { "Authorization": "Bearer " + ghKey, "Accept": "application/vnd.github+json",
-        "Content-Type": "application/json" }, body: JSON.stringify({ ref: "main", inputs: { mode: "auto" } }) } };
-    const cj = (path, method, body) => fetch("https://api.cron-job.org" + path, { method,
-      headers: { "Authorization": "Bearer " + cron, "Content-Type": "application/json" },
-      body: body ? JSON.stringify(body) : undefined }).then(async res => {
-        if (res.status === 401) throw new Error("cron-job.org didn't accept that API key.");
-        if (res.status === 403) throw new Error("cron-job.org refused: the API key may be limited to certain IP addresses. Remove that limit in its Settings.");
-        if (res.status === 429) throw new Error("cron-job.org says: too many requests today. Try again tomorrow.");
-        if (!res.ok) throw new Error(`cron-job.org said ${res.status}.`);
-        return res.json(); });
-    const existing = ((await cj("/jobs", "GET")).jobs || []).find(j => j.url === url);
-    if (existing) await cj(`/jobs/${existing.jobId}`, "PATCH", { job });
-    else await cj("/jobs", "PUT", { job });
-    $("cronKey").value = "";
-    out.textContent = (existing ? "Timer updated. " : "Timer set up. ") + "It starts your copy every 30 minutes (at :07 and :37). You can see it in the cron-job.org console.";
+    const t = await setTimer(r, ghKey, cron, await repoConfig(r, ghKey));
+    store.set("muteoclock_cron", cron); $("cronKey").value = "";
+    out.textContent = (t.existing ? "Timer updated. " : "Timer set up. ") + `It starts your copy every day at ${t.when}. You can see it in the cron-job.org console.`;
     markDone(7); status("");
   } catch (err) { out.textContent = ""; status(err.message, true); }
 };
@@ -495,7 +508,7 @@ $("connect").onclick = async () => {
   } catch (e) { status(e.message, true); }
 };
 
-$("forget").onclick = () => { store.del("muteoclock_token"); $("token").value = ""; token = ""; status("Token removed from this browser."); };
+$("forget").onclick = () => { store.del("muteoclock_token"); store.del("muteoclock_cron"); $("token").value = ""; token = ""; status("Token removed from this browser."); };
 
 // ---------- render ----------
 function render() {
@@ -607,15 +620,21 @@ let savedText = null;
 async function saveConfig() {
   collect();
   const text = JSON.stringify(config, null, 2) + "\n";
-  if (text === savedText) return;  // nothing changed
+  if (text === savedText) return "";  // nothing changed
+  const before = savedText ? JSON.parse(savedText) : {};
   const r = await gh(`/repos/${repo}/contents/config.json`, { method: "PUT", body: JSON.stringify({
     message: "Update settings", sha: configSha, content: b64encode(text) }) });
   configSha = r.content.sha; savedText = text;
+  if (["visible_from", "visible_until", "timezone"].every(k => before[k] === config[k])) return "";
+  const cron = store.get("muteoclock_cron");
+  if (!cron) return " Your hours changed: open Setup guide → step 7 and press Set up the timer, so it runs at the new hours.";
+  try { return " Timer moved to " + (await setTimer(repo, token, cron, config)).when + "."; }
+  catch (e) { return " Couldn't move the timer (" + e.message + ") Open Setup guide → step 7 and set it up again."; }
 }
 
 $("save").onclick = async () => {
   status("Saving…");
-  try { await saveConfig(); status("Saved. It takes effect at the next run, or press Apply now."); }
+  try { const note = await saveConfig(); status("Saved. It takes effect at the next run, or press Apply now." + note); }
   catch (e) { status(e.message.includes("409") ? "The settings changed elsewhere. Connect again, then save." : e.message, true); }
 };
 
@@ -624,10 +643,10 @@ document.querySelectorAll("[data-mode]").forEach(b => b.onclick = async () => {
   if (mode === "setup" && !confirm("Run setup now? Press Preview setup first to see what it changes.")) return;
   status("Saving and starting " + mode + "…");
   try {
-    await saveConfig();
+    const note = await saveConfig();
     await gh(`/repos/${repo}/actions/workflows/muteoclock.yml/dispatches`, { method: "POST",
       body: JSON.stringify({ ref: "main", inputs: { mode } }) });
-    status(`Started "${mode}". Results appear under Actions in about a minute.`);
+    status(`Started "${mode}". Results appear under Actions in about a minute.` + note);
   } catch (e) { status(e.message, true); }
 });
 
@@ -666,7 +685,7 @@ $("disconnect").onclick = async () => {
   if (!confirm("Stop Mute O'Clock, show everything again and forget the key in this browser?")) return;
   try { await setPaused(true, "show", ""); }
   catch (e) { return status(e.message, true); }
-  store.del("muteoclock_token"); $("token").value = ""; token = "";
+  store.del("muteoclock_token"); store.del("muteoclock_cron"); $("token").value = ""; token = "";
   $("editor").classList.add("hidden"); setControls(false);
   $("disconnectInfo").classList.remove("hidden");
   status("Disconnected. Finish with the steps shown under Pause, stop or disconnect.");

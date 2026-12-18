@@ -1,8 +1,7 @@
 name: Mute O'Clock
 
 on:
-  schedule:
-    - cron: "7,37 * * * *"  # twice an hour, off the full hour (GitHub drops many on-the-hour runs); the script decides show/hide from config.json
+  # Started twice a day by the timer (cron-job.org) or by Apply now; the script decides show/hide from config.json
   workflow_dispatch:
     inputs:
       mode:

@@ -12,7 +12,7 @@ It works on every device at once (phone, desktop, web), because it changes your 
 
 ## How it works
 
-Every 30 minutes a free timer (cron-job.org, see step 7) starts a GitHub Action that runs `muteoclock.py`; GitHub's own schedule at :07 and :37 is a backup. It checks the time in your time zone:
+Twice a day, when your hours begin and when they end, a free timer (cron-job.org, see step 7) starts a GitHub Action that runs `muteoclock.py`. It checks the time in your time zone:
 
 - **Outside your hours:** it saves the scheduled folders to `state/hidden_folders.json`, moves their chats to the archive, then deletes the folders.
 - **Inside your hours:** it recreates the folders from that file, in the same order, and takes their chats out of the archive.
@@ -117,14 +117,14 @@ In **Actions → Mute O'Clock → Run workflow**, run these in order:
 
 ### 7. A free timer, so it runs on time
 
-GitHub's own timer (`cron` in the workflow) often starts runs late or skips them for hours. A free outside timer fixes that: [cron-job.org](https://cron-job.org) calls your copy every 30 minutes.
+Your copy runs twice a day: when your hours begin and when they end. A free outside timer starts it: [cron-job.org](https://cron-job.org). (GitHub's own timer is too unreliable, so the workflow doesn't use it.)
 
-**Easiest:** on the page, **Setup guide → step 7**. Make a free cron-job.org account, create an **API key** in its Settings (leave the IP addresses empty), paste it and press **Set up the timer**. The page creates the timer for you, using your GitHub key from step 6.
+**Easiest:** on the page, **Setup guide → step 7**. Make a free cron-job.org account, create an **API key** in its Settings (leave the IP addresses empty), paste it and press **Set up the timer**. The page creates the timer for you, using your GitHub key from step 6, and moves it when you change your hours on the settings page.
 
 By hand: on cron-job.org press **Create cronjob** and set
 
 - **URL:** `https://api.github.com/repos/YOURNAME/YOURCOPY/actions/workflows/muteoclock.yml/dispatches`
-- **Execution schedule:** every 30 minutes
+- **Execution schedule:** custom, every day at minute 1 of your two hours (e.g. 16:01 and 22:01), in your time zone. Change it when you change your hours.
 - **Advanced → Request method:** POST
 - **Headers:** `Authorization` = `Bearer github_pat_...` (your key: fine-grained, only your copy, **Actions** *Read and write*), and `Accept` = `application/vnd.github+json`
 - **Request body:** `{"ref":"main","inputs":{"mode":"auto"}}`
@@ -187,7 +187,7 @@ If your notifications for groups and channels are **off** (Telegram → Settings
 - **Pinned messages notify too**, even in muted groups. Turn this off in Telegram → Settings → Notifications and Sounds → Events → **Pinned Messages**. That switch is saved on that one phone (each device has its own), so Mute O'Clock can't change it or switch it by the clock.
 - **Reactions** to your messages notify even from muted chats. To switch them off: Telegram → Settings → Notifications and Sounds → Reactions → turn off **Messages** (or set it to **My Contacts**). Or set `"reaction_notifications": "off"` and Mute O'Clock does it on its next run.
 - **Group notifications only during your visible hours.** Make an Android **Do not disturb** schedule for the hidden hours (Samsung: Modes and Routines). Allow priority conversations or contacts through it: long-press a person's notification → **Priority**. Pins, mentions and other group alerts wait until the schedule ends; messages from people you marked still come through.
-- **Runs can be late or skipped.** GitHub doesn't promise to start scheduled runs on time: when its servers are busy, it delays them or drops them, most often on the full hour. Mute O'Clock's own schedule (twice an hour, at :07 and :37) is only a backup: set up the free timer from [step 7](#7-a-free-timer-so-it-runs-on-time). Until then, if your folders didn't change on time, press **Apply now** on the settings page (or Actions → Mute O'Clock → Run workflow → `auto`). A private copy uses about 1,500 of GitHub's 2,000 free minutes a month.
+- **Runs only when the timer starts them.** Without the timer from [step 7](#7-a-free-timer-so-it-runs-on-time), nothing runs by itself; press **Apply now** on the settings page (or Actions → Mute O'Clock → Run workflow → `auto`). A folder you make or a chat you archive during the day is handled at the next run.
 - **Restoring a deleted folder.** `state/backup_all_folders.json` holds every folder as it was before setup. Ask for help in an issue if you need to restore one.
 
 ## Pause, stop or disconnect
