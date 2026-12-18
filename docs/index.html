@@ -54,7 +54,7 @@
   #status.err { color:var(--danger); }
   a { color:var(--accent); }
   .hidden { display:none !important; }
-  .tabs { display:flex; gap:6px; margin:4px 0 6px; }
+  .switch { margin:4px 0 10px; }
   .step { padding:0; }
   #help .step { border-top:1px solid var(--line); }
   #help .step > summary { font-weight:normal; }
@@ -85,12 +85,8 @@
 <main>
   <h1>Telegram Mute O'Clock</h1>
   <p class="sub">Hide Telegram folders and chats on a schedule. Free, runs on GitHub, works on every device.</p>
-  <div class="tabs">
-    <button id="tabStart">Get started</button>
-    <button id="tabSettings">Settings</button>
-  </div>
-
   <div id="startView">
+    <p class="switch">Already set up? <a href="#" id="tabSettings">Open your settings</a></p>
     <p class="hint">Takes about 20 minutes, once. A phone is enough. <b>This page never sees your Telegram keys or login</b>: you put those straight into GitHub.</p>
 
     <details class="step" data-step="1"><summary><span class="num">1</span>A free GitHub account</summary><div class="body">
@@ -182,6 +178,7 @@
   </div>
 
   <div id="settingsView">
+  <p class="switch">New here? <a href="#" id="tabStart">Setup guide</a></p>
   <section>
     <h2>1. Connect to your repository</h2>
     <label for="repo">Your private repository (owner/name)</label>
@@ -204,7 +201,7 @@
       </div>
       <label for="tz">Time zone</label>
       <select id="tz"></select>
-      <p class="hint">The rest of the day they are hidden. The check runs every 30 minutes (with the free timer from Get started → step 7), so changes happen within about half an hour.</p>
+      <p class="hint">The rest of the day they are hidden. The check runs every 30 minutes (with the free timer from Setup guide → step 7), so changes happen within about half an hour.</p>
     </section>
 
     <section>
@@ -254,8 +251,6 @@
     </section>
 
   </div>
-  </div>
-
   <section>
     <h2>Pause, stop or disconnect</h2>
     <p class="hint" style="margin-top:0" id="runLine">Right now: <span class="running" id="runState">running</span></p>
@@ -277,6 +272,8 @@
       </ol>
     </div>
   </section>
+  </div>
+
 
   <section id="help"><details>
     <summary><h2>Help</h2></summary>
@@ -296,7 +293,7 @@
       Make an Android <b>Do not disturb</b> schedule for the hidden hours (Samsung: Modes and Routines) and allow priority conversations or contacts through it. Long-press a person's notification → <b>Priority</b> to mark them. Group alerts wait until the schedule ends; marked people still get through.
     </div></details>
     <details class="step"><summary>Folders didn't change on time</summary><div class="body">
-      GitHub doesn't promise to start scheduled runs on time: when its servers are busy, it delays or drops them, most often on the full hour. The fix is the free timer in <b>Get started → step 7</b> (cron-job.org), which starts your copy every 30 minutes. Until then, press <b>Apply now</b> in Settings, or in your copy on GitHub: Actions → Mute O'Clock → Run workflow → <i>auto</i>.
+      GitHub doesn't promise to start scheduled runs on time: when its servers are busy, it delays or drops them, most often on the full hour. The fix is the free timer in <b>Setup guide → step 7</b> (cron-job.org), which starts your copy every 30 minutes. Until then, press <b>Apply now</b> in Settings, or in your copy on GitHub: Actions → Mute O'Clock → Run workflow → <i>auto</i>.
     </div></details>
     <details class="step"><summary>Telegram limits how fast chats can move</summary><div class="body">
       Archiving hundreds of chats at once can block further moves for up to an hour. Mute O'Clock waits, and the next run continues. Pinned chats lose their pin when archived.
@@ -350,17 +347,16 @@ const store = {
 function showView(v) {
   $("startView").classList.toggle("hidden", v !== "start");
   $("settingsView").classList.toggle("hidden", v !== "settings");
-  $("tabStart").classList.toggle("on", v === "start");
-  $("tabSettings").classList.toggle("on", v === "settings");
+  window.scrollTo(0, 0);
 }
-$("tabStart").onclick = () => {
-  showView("start");
+$("tabStart").onclick = e => {
+  e.preventDefault(); showView("start");
   const done = paintSteps();
   const next = steps.find(s => !done.has(s.dataset.step)) || steps[0];
   openStep(next.dataset.step);
   next.scrollIntoView({ behavior: "smooth", block: "start" });
 };
-$("tabSettings").onclick = () => showView("settings");
+$("tabSettings").onclick = e => { e.preventDefault(); showView("settings"); };
 
 const steps = [...document.querySelectorAll(".step")];
 function markDone(n) {

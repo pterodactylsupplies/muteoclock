@@ -21,7 +21,7 @@ Nothing is ever deleted except folder *definitions*, and those are saved first. 
 
 ## Setup (about 20 minutes)
 
-**Easiest: follow the guide at https://muteoclock.pterodactyl.supplies/** (the "Get started" tab). It walks you through every step below, works on a phone, and never sees your Telegram keys or login.
+**Easiest: follow the guide at https://muteoclock.pterodactyl.supplies/** (the setup guide). It walks you through every step below, works on a phone, and never sees your Telegram keys or login.
 
 You need a free GitHub account and your phone for the Telegram login code. A computer is optional (see step 3).
 
@@ -115,7 +115,7 @@ In **Actions → Mute O'Clock → Run workflow**, run these in order:
 
 GitHub's own timer (`cron` in the workflow) often starts runs late or skips them for hours. A free outside timer fixes that: [cron-job.org](https://cron-job.org) calls your copy every 30 minutes.
 
-**Easiest:** on the settings page, **Get started → step 7**. Make a free cron-job.org account, create an **API key** in its Settings (leave the IP addresses empty), paste it and press **Set up the timer**. The page creates the timer for you, using your GitHub key from step 6.
+**Easiest:** on the page, **Setup guide → step 7**. Make a free cron-job.org account, create an **API key** in its Settings (leave the IP addresses empty), paste it and press **Set up the timer**. The page creates the timer for you, using your GitHub key from step 6.
 
 By hand: on cron-job.org press **Create cronjob** and set
 
