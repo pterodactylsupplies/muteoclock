@@ -19,6 +19,7 @@
   .sub { color:var(--muted); margin:0 0 14px; }
   section { background:var(--card); border:1px solid var(--line); border-radius:0; padding:14px; margin:12px 0; }
   h2 { font-size:15px; margin:0 0 8px; }
+  h3 { font-size:14px; margin:16px 0 4px; }
   label { display:block; font-size:13px; color:var(--muted); margin:8px 0 4px; }
   input[type=text], input[type=password], select { width:100%; padding:9px 10px; font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:0; }
   .row { display:flex; gap:10px; align-items:end; }
@@ -205,7 +206,12 @@
       </div>
       <label for="tz">Time zone</label>
       <select id="tz"></select>
-      <p class="hint">The rest of the day they are hidden. The timer from Setup guide → step 7 starts your copy at the start and end of your hours, so the changes happen a minute after.</p>
+      <p class="hint">The rest of the day they are hidden.</p>
+      <h3>Timer</h3>
+      <p class="hint">A free timer at cron-job.org starts your copy at the start and end of your hours, so the changes happen a minute after. No account yet? <a href="https://console.cron-job.org/signup" target="_blank" rel="noopener">Sign up</a>, then Settings → API → create a key (leave the IP addresses empty).</p>
+      <label for="setCronKey">cron-job.org key (kept only in this browser)</label>
+      <input id="setCronKey" type="password" placeholder="key from cron-job.org → Settings → API" autocomplete="off">
+      <div class="actions"><button id="setCron">Set the timer to my hours</button></div>
     </section>
 
     <section>
@@ -298,7 +304,7 @@
       Make an Android <b>Do not disturb</b> schedule for the hidden hours (Samsung: Modes and Routines) and allow priority conversations or contacts through it. Long-press a person's notification → <b>Priority</b> to mark them. Group alerts wait until the schedule ends; marked people still get through.
     </div></details>
     <details class="step"><summary>Folders didn't change on time</summary><div class="body">
-      Your copy runs only when the timer starts it. Check that the timer is set up and on: the fix is the free timer in <b>Setup guide → step 7</b> (cron-job.org), which starts your copy when your hours begin and end. Until then, press <b>Apply now</b> in Settings, or in your copy on GitHub: Actions → Mute O'Clock → Run workflow → <i>auto</i>.
+      Your copy runs only when the timer starts it. Check that the timer is set up and on: <b>Settings → 2 → Set the timer to my hours</b> (cron-job.org) starts your copy when your hours begin and end. Until then, press <b>Apply now</b> in Settings, or in your copy on GitHub: Actions → Mute O'Clock → Run workflow → <i>auto</i>.
     </div></details>
     <details class="step"><summary>Telegram limits how fast chats can move</summary><div class="body">
       Archiving hundreds of chats at once can block further moves for up to an hour. Mute O'Clock waits, and the next run continues. Pinned chats lose their pin when archived.
@@ -442,6 +448,17 @@ $("cronSetup").onclick = async () => {
     out.textContent = (t.existing ? "Timer updated. " : "Timer set up. ") + `It starts your copy every day at ${t.when}. You can see it in the cron-job.org console.`;
     markDone(7); status("");
   } catch (err) { out.textContent = ""; status(err.message, true); }
+};
+$("setCron").onclick = async () => {
+  const cron = $("setCronKey").value.trim() || store.get("muteoclock_cron");
+  if (!cron) return status("Paste the API key from cron-job.org first.", true);
+  status("Saving and setting the timer…");
+  try {
+    await saveConfig();
+    const t = await setTimer(repo, token, cron, config);
+    store.set("muteoclock_cron", cron); $("setCronKey").value = "";
+    status((t.existing ? "Timer updated" : "Timer set up") + `: it starts your copy every day at ${t.when}.`);
+  } catch (e) { status(e.message, true); }
 };
 for (const id of ["codespaceLink", "secretsLink"])
   $(id).addEventListener("click", e => { if (!updateRepoLinks()) { e.preventDefault(); openStep(2); status("First type your copy's address in step 2.", true); } });
@@ -627,9 +644,9 @@ async function saveConfig() {
   configSha = r.content.sha; savedText = text;
   if (["visible_from", "visible_until", "timezone"].every(k => before[k] === config[k])) return "";
   const cron = store.get("muteoclock_cron");
-  if (!cron) return " Your hours changed: open Setup guide → step 7 and press Set up the timer, so it runs at the new hours.";
+  if (!cron) return " Your hours changed: press Set the timer to my hours (section 2), so it runs at the new hours.";
   try { return " Timer moved to " + (await setTimer(repo, token, cron, config)).when + "."; }
-  catch (e) { return " Couldn't move the timer (" + e.message + ") Open Setup guide → step 7 and set it up again."; }
+  catch (e) { return " Couldn't move the timer (" + e.message + ") Press Set the timer to my hours (section 2) to try again."; }
 }
 
 $("save").onclick = async () => {
