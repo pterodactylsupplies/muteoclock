@@ -315,11 +315,14 @@ async def hide(client):
             hide_list.append(d)
 
     # Save the folders and chat list first; change nothing until that is stored.
+    # If some folders are already hidden, keep their saved copies too.
     STATE.mkdir(exist_ok=True)
+    old = json.loads(HIDDEN_FILE.read_text()) if HIDDEN_FILE.exists() else {}
+    keep = [s for s in old.get("folders", []) if load(s).id not in {f.id for f in sched}]
     HIDDEN_FILE.write_text(json.dumps({
-        "order": [f.id for f in folders],
-        "folders": [dump(f) for f in sched],
-        "chat_ids": [d.id for d in hide_list],
+        "order": old.get("order") or [f.id for f in folders],
+        "folders": keep + [dump(f) for f in sched],
+        "chat_ids": sorted(set(old.get("chat_ids", [])) | {d.id for d in hide_list}),
     }))
     if not git_save("Hide scheduled folders"):
         sys.exit("Could not save the folders, nothing hidden.")
@@ -351,9 +354,12 @@ async def show(client):
         await client(UpdateDialogFiltersOrderRequest(order=order))
         print("Restored folders: " + ", ".join(title(f) for f in sched))
 
-        ids = set(saved.get("chat_ids", []))
-        back = [d async for d in client.iter_dialogs(folder=1)
-                if d.id in ids or any(in_folder(d, f) for f in sched)]
+        # Only the chats "hide" archived come back; chats you archived yourself stay archived.
+        if "chat_ids" in saved:
+            ids = set(saved["chat_ids"])
+            back = [d async for d in client.iter_dialogs(folder=1) if d.id in ids]
+        else:  # state saved by an older version without the chat list
+            back = [d async for d in client.iter_dialogs(folder=1) if any(in_folder(d, f) for f in sched)]
         await move(client, back, 0)
         print(f"Unarchived {len(back)} chats.")
         HIDDEN_FILE.unlink()
