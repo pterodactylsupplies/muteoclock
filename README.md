@@ -76,6 +76,8 @@ Open the settings page (see below), or edit `config.json` directly:
   "visible_until": 22,
   "always_visible_folders": ["Personal"],
   "scheduled_folders": ["Friends", "Channels"],
+  "other_folders": [],
+  "new_folders_follow_schedule": true,
   "always_visible_chats": ["Team chat"],
   "delete_other_folders": false,
   "archive_everything_else": false,
@@ -92,8 +94,10 @@ Open the settings page (see below), or edit `config.json` directly:
 | `visible_from`, `visible_until` | Whole hours. Scheduled folders are visible from `visible_from` until `visible_until`. A window over midnight works too (e.g. 20 → 2). |
 | `always_visible_folders` | Folder names that are never hidden |
 | `scheduled_folders` | Folder names that are hidden outside your hours |
+| `other_folders` | Folder names that are left alone (or deleted during setup, see below) |
+| `new_folders_follow_schedule` | `true`: every folder not listed as always visible or other is hidden outside your hours, including folders you make later |
 | `always_visible_chats` | Groups, channels or bots that are never hidden. Part of the name is enough, case doesn't matter. |
-| `delete_other_folders` | Setup only: delete every folder not listed above (all folders are backed up first) |
+| `delete_other_folders` | Setup only: delete the folders that are neither always visible nor scheduled (all folders are backed up first) |
 | `archive_everything_else` | Setup only: archive every group, channel and bot that isn't in a listed folder |
 | `mute_hidden_chats` | Mute scheduled chats while hidden. See [Muting and the archive](#muting-and-the-archive). |
 | `mute_archived_chats` | Setup only: mute everything in the archive. See [Muting and the archive](#muting-and-the-archive). |

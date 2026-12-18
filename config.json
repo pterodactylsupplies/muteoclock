@@ -8,6 +8,8 @@
   "scheduled_folders": [
     "Friends"
   ],
+  "other_folders": [],
+  "new_folders_follow_schedule": true,
   "always_visible_chats": [],
   "delete_other_folders": false,
   "archive_everything_else": false,

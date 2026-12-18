@@ -56,6 +56,10 @@ VISIBLE_FROM = int(CONFIG.get("visible_from", 16))
 VISIBLE_UNTIL = int(CONFIG.get("visible_until", 22))
 ALWAYS_FOLDERS = names("always_visible_folders")
 SCHEDULED_FOLDERS = names("scheduled_folders")
+# Folders marked "Other": left alone. With new_folders_follow_schedule, every folder that is not
+# Always or Other is hidden on the schedule, so new folders follow the rules by themselves.
+OTHER_FOLDERS = names("other_folders")
+FOLLOW_NEW = bool(CONFIG.get("new_folders_follow_schedule", False))
 ALWAYS_CHATS = names("always_visible_chats")
 DELETE_OTHER_FOLDERS = bool(CONFIG.get("delete_other_folders", False))
 ARCHIVE_EVERYTHING_ELSE = bool(CONFIG.get("archive_everything_else", False))
@@ -87,6 +91,12 @@ def title(f):
 
 def matches(f, wanted):
     return norm(title(f)) in wanted
+
+
+def is_scheduled(f):
+    if matches(f, SCHEDULED_FOLDERS):
+        return True
+    return FOLLOW_NEW and not matches(f, ALWAYS_FOLDERS) and not matches(f, OTHER_FOLDERS)
 
 
 def dump(f):
@@ -233,7 +243,7 @@ async def list_chats(client):
 
 async def setup(client, apply):
     folders = await get_folders(client)
-    keep = [f for f in folders if matches(f, ALWAYS_FOLDERS + SCHEDULED_FOLDERS)]
+    keep = [f for f in folders if matches(f, ALWAYS_FOLDERS) or is_scheduled(f)]
     delete = [f for f in folders if f not in keep] if DELETE_OTHER_FOLDERS else []
     print("Folders now:     " + ", ".join(title(f) for f in folders))
     print("Folders kept:    " + (", ".join(title(f) for f in keep) or "none"))
@@ -290,7 +300,7 @@ async def setup(client, apply):
 
 async def hide(client):
     folders = await get_folders(client)
-    sched = [f for f in folders if matches(f, SCHEDULED_FOLDERS)]
+    sched = [f for f in folders if is_scheduled(f)]
     always = [f for f in folders if matches(f, ALWAYS_FOLDERS)]
 
     if not sched:

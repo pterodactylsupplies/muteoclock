@@ -216,6 +216,7 @@
         <button id="addFolder" style="flex:0">Add</button>
       </div>
       <p class="hint"><b>Always</b>: never hidden. <b>Schedule</b>: hidden outside the hours above. <b>Other</b>: left alone, or deleted during setup if you turn that on below.</p>
+      <label class="toggle"><input type="checkbox" id="new_folders_follow_schedule"><div><b>New folders follow the schedule</b><span>A folder you make later in Telegram is hidden outside your hours too, unless you mark it Always or Other here.</span></div></label>
     </section>
 
     <section>
@@ -507,7 +508,7 @@ function render() {
   $("tz").innerHTML = zones.map(z => `<option>${z}</option>`).join("");
   $("tz").value = config.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
-  for (const k of ["delete_other_folders", "archive_everything_else", "mute_hidden_chats", "mute_archived_chats"])
+  for (const k of ["delete_other_folders", "archive_everything_else", "mute_hidden_chats", "mute_archived_chats", "new_folders_follow_schedule"])
     $(k).checked = !!config[k];
   $("reaction_notifications").value = config.reaction_notifications || "keep";
   renderFolders(); renderChats(); renderRunState();
@@ -523,21 +524,24 @@ function folderState(name) {
   const n = norm(name);
   if ((config.always_visible_folders || []).some(f => norm(f) === n)) return "always";
   if ((config.scheduled_folders || []).some(f => norm(f) === n)) return "schedule";
-  return "other";
+  if ((config.other_folders || []).some(f => norm(f) === n)) return "other";
+  return $("new_folders_follow_schedule").checked ? "schedule" : "other";
 }
 
 function setFolder(name, state) {
   const n = norm(name);
   config.always_visible_folders = (config.always_visible_folders || []).filter(f => norm(f) !== n);
   config.scheduled_folders = (config.scheduled_folders || []).filter(f => norm(f) !== n);
+  config.other_folders = (config.other_folders || []).filter(f => norm(f) !== n);
   if (state === "always") config.always_visible_folders.push(name);
   if (state === "schedule") config.scheduled_folders.push(name);
+  if (state === "other") config.other_folders.push(name);
   renderFolders();
 }
 
 function allFolders() {
   const seen = new Map();
-  for (const f of [...folderNames, ...(config.always_visible_folders || []), ...(config.scheduled_folders || [])])
+  for (const f of [...folderNames, ...(config.always_visible_folders || []), ...(config.scheduled_folders || []), ...(config.other_folders || [])])
     if (!seen.has(norm(f))) seen.set(norm(f), f);
   return [...seen.values()];
 }
@@ -557,6 +561,7 @@ function renderFolders() {
   if (!box.children.length) box.innerHTML = '<p class="hint">No folders yet. Refresh the chat list, or add a folder name.</p>';
 }
 
+$("new_folders_follow_schedule").onchange = renderFolders;
 $("addFolder").onclick = () => { const v = $("newFolder").value.trim(); if (v) { setFolder(v, "schedule"); $("newFolder").value = ""; } };
 
 function renderChats() {
@@ -593,7 +598,7 @@ $("search").oninput = renderChats;
 // ---------- save and run ----------
 function collect() {
   config.visible_from = +$("from").value; config.visible_until = +$("until").value; config.timezone = $("tz").value;
-  for (const k of ["delete_other_folders", "archive_everything_else", "mute_hidden_chats", "mute_archived_chats"])
+  for (const k of ["delete_other_folders", "archive_everything_else", "mute_hidden_chats", "mute_archived_chats", "new_folders_follow_schedule"])
     config[k] = $(k).checked;
   config.reaction_notifications = $("reaction_notifications").value;
 }
