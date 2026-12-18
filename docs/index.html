@@ -151,52 +151,31 @@
     </div></details>
 
     <details class="step" data-step="6"><summary><span class="num">6</span>A key from GitHub</summary><div class="body">
-      <p>This lets the page and the timer (step 7) start your copy and change its settings. It only works for your Mute O'Clock copy.</p>
+      <p>This lets the page and the timer start your copy and change its settings. It only works for your copy.</p>
       <ol>
-        <li>Press the button and log in if asked.</li>
-        <li><b>Token name:</b> Mute O'Clock. <b>Expiration:</b> your choice (a year is fine).</li>
-        <li><b>Repository access:</b> Only select repositories → choose your copy.</li>
-        <li><b>Permissions → Repository permissions:</b> set <b>Contents</b> to <i>Read and write</i>, and <b>Actions</b> to <i>Read and write</i>.</li>
-        <li>Press <b>Generate token</b> and copy it (starts with <i>github_pat_</i>).</li>
+        <li>Press the button. If GitHub asks you to confirm it's you, do that. Then a key page opens with everything filled in.</li>
+        <li>Under <b>Repository access</b> choose <b>Only select repositories</b> and pick your copy. That's the only thing to change.</li>
+        <li>Press <b>Generate token</b> at the bottom and copy the key.</li>
       </ol>
-      <div class="actions"><a class="button" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create the key</a></div>
+      <div class="actions"><a class="button" href="https://github.com/settings/personal-access-tokens/new?name=Mute%20O%27Clock&amp;description=Lets%20the%20Mute%20O%27Clock%20page%20and%20timer%20run%20your%20copy&amp;expires_in=none&amp;contents=write&amp;actions=write" target="_blank" rel="noopener">Create the key</a></div>
       <label for="wizToken">Paste it here (kept only in this browser)</label>
       <input id="wizToken" type="password" placeholder="github_pat_..." autocomplete="off">
       <div class="actions"><button data-next>Done</button></div>
     </div></details>
 
     <details class="step" data-step="7"><summary><span class="num">7</span>A free timer, so it runs on time</summary><div class="body">
-      <p>GitHub's own timer often starts runs late or skips them. <b>cron-job.org</b> is a free site that tells your copy "run now" every 30 minutes. This page sets it up for you.</p>
+      <p>GitHub's own timer is often late. <b>cron-job.org</b> is a free site that will start your copy every 30 minutes. This page sets it up; you only bring one key from there.</p>
       <ol>
-        <li>Make a free account at cron-job.org.</li>
-        <li>In its console open <b>Settings</b>, create an <b>API key</b> and copy it.</li>
-        <li>Paste it here and press <b>Set up the timer</b>.</li>
+        <li>Press the button and sign up (free, just an email and a password).</li>
+        <li>Once inside, open <b>Settings</b> in the menu, find <b>API</b> and create a key. Leave the IP addresses field empty.</li>
+        <li>Copy the key, paste it below and press <b>Set up the timer</b>.</li>
       </ol>
       <div class="actions"><a class="button" href="https://console.cron-job.org/signup" target="_blank" rel="noopener">Open cron-job.org</a></div>
-      <label for="cronKey">cron-job.org API key (used once, not saved)</label>
-      <input id="cronKey" type="password" placeholder="API key from cron-job.org → Settings" autocomplete="off">
+      <label for="cronKey">cron-job.org key (used once, not saved)</label>
+      <input id="cronKey" type="password" placeholder="key from cron-job.org → Settings → API" autocomplete="off">
       <div class="actions"><button class="primary" id="cronSetup">Set up the timer</button></div>
       <p class="hint" id="cronResult"></p>
-      <details class="step" style="border-top:1px solid var(--line)"><summary style="font-weight:normal">Or set it up by hand</summary><div class="body">
-        <ol>
-          <li>On cron-job.org press <b>Create cronjob</b>. <b>Title:</b> Mute O'Clock. <b>URL:</b></li>
-        </ol>
-        <div class="cmd"><code id="cronUrl">first type your copy's address in step 2</code><button data-copy>Copy</button></div>
-        <ol start="2">
-          <li><b>Execution schedule:</b> every 30 minutes.</li>
-          <li><b>Advanced</b> tab → <b>Request method:</b> POST. <b>Headers:</b> <i>Authorization</i> with this value:</li>
-        </ol>
-        <div class="cmd"><code id="cronAuth">first paste your key in step 6</code><button data-copy>Copy</button></div>
-        <p class="hint" style="margin-top:-2px">and <i>Accept</i> with this value:</p>
-        <div class="cmd"><code>application/vnd.github+json</code><button data-copy>Copy</button></div>
-        <ol start="4">
-          <li><b>Request body:</b></li>
-        </ol>
-        <div class="cmd"><code>{"ref":"main","inputs":{"mode":"auto"}}</code><button data-copy>Copy</button></div>
-        <ol start="5">
-          <li>Press <b>Create</b>, then <b>Test run</b>. Status <b>204</b> means it works.</li>
-        </ol>
-      </div></details>
+      <p class="hint">Skip this step if you like: your copy still runs on GitHub's timer, just less punctually. Setting it up by hand is described in the README.</p>
       <div class="actions"><button class="primary" id="wizConnect">Connect and open settings</button></div>
       <p class="hint">Then press <b>Refresh chat list</b>, wait a minute and press <b>Connect</b> again: your folders and chats appear.</p>
     </div></details>
@@ -209,7 +188,7 @@
     <input id="repo" type="text" placeholder="yourname/my-muteoclock" autocomplete="off">
     <label for="token">GitHub token</label>
     <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
-    <p class="hint">A fine-grained token for <b>this one repository only</b>, with <i>Contents</i> and <i>Actions</i> set to read and write. It is kept only in this browser. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a token</a></p>
+    <p class="hint">A fine-grained token for <b>this one repository only</b>, with <i>Contents</i> and <i>Actions</i> set to read and write. It is kept only in this browser. <a href="https://github.com/settings/personal-access-tokens/new?name=Mute%20O%27Clock&amp;expires_in=none&amp;contents=write&amp;actions=write" target="_blank" rel="noopener">Create a token</a></p>
     <div class="actions">
       <button class="primary" id="connect">Connect</button>
       <button id="forget">Forget token</button>
@@ -293,6 +272,7 @@
       <ol>
         <li>Telegram → Settings → Devices: end the session Mute O'Clock created.</li>
         <li>Delete the key for this page at <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub → Personal access tokens</a>.</li>
+        <li>If you set up the timer: delete the Mute O'Clock job at <a href="https://console.cron-job.org/jobs" target="_blank" rel="noopener">cron-job.org</a>.</li>
         <li>If you like, delete your copy of the repository (its Settings → Delete this repository).</li>
       </ol>
     </div>
@@ -397,17 +377,9 @@ function updateRepoLinks() {
   const ok = /^[\w.-]+\/[\w.-]+$/.test(r);
   $("codespaceLink").href = ok ? `https://codespaces.new/${r}?quickstart=1` : "#step2";
   $("secretsLink").href = ok ? `https://github.com/${r}/settings/secrets/actions/new` : "#step2";
-  const url = ok ? `https://api.github.com/repos/${r}/actions/workflows/muteoclock.yml/dispatches` : "";
-  $("cronUrl").dataset.value = url; $("cronUrl").textContent = url || "first type your copy's address in step 2";
   return ok ? r : "";
 }
-function updateCronKey() {
-  const k = $("wizToken").value.trim();
-  $("cronAuth").dataset.value = k ? "Bearer " + k : "";
-  $("cronAuth").textContent = k ? "Bearer " + k.slice(0, 15) + "…" : "first paste your key in step 6";
-}
 $("wizRepo").oninput = () => { store.set("muteoclock_repo", cleanRepo($("wizRepo").value)); updateRepoLinks(); };
-$("wizToken").oninput = updateCronKey;
 
 // ---------- free timer (cron-job.org) ----------
 async function findWorkflow(r, ghKey) {
@@ -469,7 +441,6 @@ $("loginPhone").onclick = () => { $("loginPhone").classList.add("on"); $("loginP
 
 document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
   const el = b.previousElementSibling;
-  if (el.dataset.value === "") return status(el.id === "cronUrl" ? "First type your copy's address in step 2." : "First paste your key in step 6.", true);
   const text = el.dataset.value || el.textContent;
   try { await navigator.clipboard.writeText(text); }
   catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
@@ -488,7 +459,7 @@ $("repo").value = store.get("muteoclock_repo");
 $("token").value = store.get("muteoclock_token");
 $("wizRepo").value = store.get("muteoclock_repo");
 $("wizToken").value = store.get("muteoclock_token");
-updateRepoLinks(); updateCronKey();
+updateRepoLinks();
 {
   const done = paintSteps();
   const next = steps.find(s => !done.has(s.dataset.step));

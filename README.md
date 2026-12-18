@@ -115,7 +115,7 @@ In **Actions → Mute O'Clock → Run workflow**, run these in order:
 
 GitHub's own timer (`cron` in the workflow) often starts runs late or skips them for hours. A free outside timer fixes that: [cron-job.org](https://cron-job.org) calls your copy every 30 minutes.
 
-**Easiest:** on the settings page, **Get started → step 7**. Make a free cron-job.org account, create an **API key** in its Settings, paste it and press **Set up the timer**. The page creates the timer for you, using your GitHub key from step 6.
+**Easiest:** on the settings page, **Get started → step 7**. Make a free cron-job.org account, create an **API key** in its Settings (leave the IP addresses empty), paste it and press **Set up the timer**. The page creates the timer for you, using your GitHub key from step 6.
 
 By hand: on cron-job.org press **Create cronjob** and set
 
@@ -131,7 +131,7 @@ Then **Test run**: status **204** means it worked.
 
 `docs/index.html` is one self-contained page. It works in any browser, phone included. Open it at **https://muteoclock.pterodactyl.supplies/**, or download the file and open it. The page talks only to GitHub, from your browser; it has no server of its own.
 
-1. Create a **fine-grained token** at GitHub → Settings → Developer settings → [Personal access tokens](https://github.com/settings/personal-access-tokens/new):
+1. Create a **fine-grained token** at GitHub → Settings → Developer settings → [Personal access tokens](https://github.com/settings/personal-access-tokens/new?name=Mute%20O%27Clock&expires_in=none&contents=write&actions=write) (this link fills in the permissions; you only pick the repository):
    - **Repository access:** only your Mute O'Clock repository
    - **Permissions:** *Contents* read and write, *Actions* read and write
 2. On the page, enter `yourname/your-repo` and the token, then press **Connect**.
