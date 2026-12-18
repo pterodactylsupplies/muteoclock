@@ -8,9 +8,9 @@
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.jpg">
 <style>
-  :root { --bg:#fff; --card:#fff; --text:#1d1f23; --muted:#6b7280; --line:#e3e5e8; --accent:#ec221f; --accent-text:#fff; --danger:#d9443b; }
+  :root { --bg:#fff; --card:#fff; --text:#1d1f23; --muted:#6b7280; --line:#e3e5e8; --accent:#333; --accent-text:#fff; --danger:#d9443b; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#16181c; --card:#20232a; --text:#eceef1; --muted:#9aa1ab; --line:#30343c; --accent:#ec221f; --danger:#ef6a61; }
+    :root { --bg:#16181c; --card:#20232a; --text:#eceef1; --muted:#9aa1ab; --line:#30343c; --accent:#d0d0d0; --accent-text:#111; --danger:#ef6a61; }
   }
   * { box-sizing:border-box; }
   body { margin:0; font:16px/1.45 "Times New Roman",Times,serif; background:var(--bg); color:var(--text); }
@@ -19,23 +19,15 @@
   .sub { color:var(--muted); margin:0 0 14px; }
   section { background:var(--card); border:1px solid var(--line); border-radius:0; padding:14px; margin:12px 0; }
   h2 { font-size:15px; margin:0 0 8px; }
-  h3 { font-size:14px; margin:16px 0 4px; }
   label { display:block; font-size:13px; color:var(--muted); margin:8px 0 4px; }
   input[type=text], input[type=password], select { width:100%; padding:9px 10px; font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:0; }
   .row { display:flex; gap:10px; align-items:end; }
   .row > * { flex:1; }
   button { font:inherit; padding:9px 13px; border-radius:0; border:1px solid var(--line); background:transparent; color:inherit; cursor:pointer; }
-  button.primary, a.button, .tabs button.on { background:#ec221f; color:#fff; border-radius:0; border:6px solid; padding:5px 12px;
-    border-color:rgba(255,255,255,.35) rgba(0,0,0,.25) rgba(0,0,0,.25) rgba(255,255,255,.35); text-decoration:none; display:inline-block; }
-  button:not(.primary):not(.on) { background:#fff; color:#000; border-radius:0; border:6px solid; padding:5px 12px;
-    border-color:#fff rgba(0,0,0,.18) rgba(0,0,0,.18) #fff; box-shadow:0 0 0 1px rgba(0,0,0,.25); }
-  button:not(.primary):not(.on):active { border-color:rgba(0,0,0,.18) #fff #fff rgba(0,0,0,.18); }
-  button.danger { color:#ec221f !important; }
-  .seg button { border:0 !important; box-shadow:none !important; padding:6px 9px !important; }
-  button.primary:active, a.button:active, .tabs button.on:active { border-color:rgba(0,0,0,.25) rgba(255,255,255,.35) rgba(255,255,255,.35) rgba(0,0,0,.25); }
+  button.primary, a.button, .tabs button.on { background:var(--accent); border:1px solid var(--accent); color:var(--accent-text); }
+  a.button { display:inline-block; padding:9px 13px; border-radius:0; text-decoration:none; }
   button.danger { color:var(--danger); border-color:var(--danger); }
-  button:disabled, button.primary:disabled, button.danger:disabled { background:#eee !important; color:#999 !important; cursor:default;
-    border-color:#f6f6f6 #d0d0d0 #d0d0d0 #f6f6f6 !important; box-shadow:0 0 0 1px #ddd !important; }
+  button:disabled { opacity:.5; cursor:default; }
   .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
   .hint { color:var(--muted); font-size:13px; margin:6px 0 0; }
   .folder { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0; border-top:1px solid var(--line); }
@@ -58,6 +50,7 @@
   #status.err { color:var(--danger); }
   a { color:var(--accent); }
   .hidden { display:none !important; }
+  h3 { font-size:14px; margin:16px 0 4px; }
   .switch { margin:4px 0 10px; }
   .tabs { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 6px; }
   .step { padding:0; }
@@ -66,7 +59,7 @@
   #help > details > summary { list-style:none; cursor:pointer; display:flex; justify-content:space-between; }
   #help > details > summary::-webkit-details-marker { display:none; }
   #help > details > summary::after { content:"+"; }
-  #help > details[open] > summary::after { content:"−"; }
+  #help > details[open] > summary::after { content:"\2212"; }
   #help > details > summary h2 { margin:0; }
   #help > details[open] > summary { margin-bottom:8px; }
   .step > summary { list-style:none; cursor:pointer; padding:12px 0; font-weight:600; display:flex; gap:10px; align-items:center; }
@@ -79,9 +72,9 @@
   .cmd { display:flex; gap:6px; align-items:center; margin:6px 0; }
   .cmd code { flex:1; padding:8px 10px; border:1px solid var(--line); border-radius:0; font-size:13px; overflow-x:auto; white-space:nowrap; }
   .cmd button { padding:7px 10px; font-size:13px; flex-shrink:0; }
-  .running { display:inline-block; padding:2px 8px; font-size:13px; border:1px solid var(--line); }
-  .running.paused { color:#ec221f; border-color:#ec221f; }
-  footer { max-width:620px; margin:0 auto; padding:24px 14px 70px; font-size:13px; line-height:1.4; color:#555; text-align:left; }
+  .running { display:inline-block; padding:2px 8px; font-size:13px; border:1px solid var(--line); border-radius:0; }
+  .running.paused { color:var(--danger); border-color:var(--danger); }
+  footer { max-width:620px; margin:0 auto; padding:24px 14px 70px; font-size:13px; line-height:1.4; color:var(--muted); text-align:left; }
   footer a { color:inherit; }
   .note { border-left:3px solid var(--accent); padding:6px 10px; margin:8px 0; font-size:13px; color:var(--muted); }
 </style>
