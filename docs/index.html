@@ -55,6 +55,7 @@
   a { color:var(--accent); }
   .hidden { display:none !important; }
   .switch { margin:4px 0 10px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 6px; }
   .step { padding:0; }
   #help .step { border-top:1px solid var(--line); }
   #help .step > summary { font-weight:normal; }
@@ -119,16 +120,16 @@
 
     <details class="step" data-step="4"><summary><span class="num">4</span>Log in once</summary><div class="body">
       <p>This creates a <b>session string</b>: a long code that lets Mute O'Clock act for your account. It is a full login, so treat it like a password.</p>
-      <div class="tabs"><button id="loginPc" class="on">I have a computer</button><button id="loginPhone">I only have a phone</button></div>
-      <div id="loginPcBody">
+      <div class="tabs"><button id="loginPhone" class="on">In the browser (phone or computer)</button><button id="loginPc">In my computer's terminal</button></div>
+      <div id="loginPcBody" class="hidden">
         <p>Open a terminal (Windows: PowerShell; Mac: Terminal). You need Python 3 from <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a>. Run these one by one:</p>
         <div class="cmd"><code>pip install telethon</code><button data-copy>Copy</button></div>
         <div class="cmd"><code>curl -O https://raw.githubusercontent.com/pterodactylsupplies/muteoclock/main/login.py</code><button data-copy>Copy</button></div>
         <div class="cmd"><code>python login.py</code><button data-copy>Copy</button></div>
       </div>
-      <div id="loginPhoneBody" class="hidden">
+      <div id="loginPhoneBody">
         <ol>
-          <li>Press the button. GitHub starts a small computer in your browser inside your copy (free). It takes 1–2 minutes.</li>
+          <li>Press the button. GitHub starts a small computer for you inside your copy, right in the browser (free, nothing to install). It takes 1–2 minutes.</li>
           <li>When a <b>terminal</b> appears at the bottom, tap it and type: <code>python login.py</code> and press Enter.</li>
         </ol>
         <div class="actions"><a class="button" id="codespaceLink" href="#" target="_blank" rel="noopener">Open a Codespace</a></div>
